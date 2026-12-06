@@ -1,0 +1,4081 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>最後一張無聊的房市簡報 · 天母 2036</title>
+<style>
+  :root {
+    --font-serif: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+    --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --font-mono: "Cascadia Mono", "Consolas", monospace;
+    --gold: #e6b86a;
+    --gold-hi: #fae0a8;
+    --sage: #73c7a8;
+    --crimson: #e8634a;
+    --ink: #f5f1e8;
+    --ink-soft: rgba(245, 241, 232, 0.78);
+    --ink-dim: rgba(245, 241, 232, 0.48);
+    --hud-ink: #f5f1e8;
+    --hud-dim: rgba(245, 241, 232, 0.56);
+    --hud-border: rgba(245, 241, 232, 0.2);
+    --hud-bg: rgba(12, 16, 15, 0.45);
+    --hud-accent: #e6b86a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #050707;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    user-select: none;
+    transition: background-color 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  body.boring-mode {
+    background: #d8dce0;
+  }
+  body.light-mode {
+    background: #e9e3d5;
+  }
+
+  /* =========================================================
+     16:9 FULL-SCREEN CINEMA STAGE (1600 × 900)
+     ========================================================= */
+  #viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1600px;
+    height: 900px;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(1);
+    overflow: hidden;
+    background: #060908;
+    box-shadow: 0 36px 140px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Layer 1: Full-Bleed Real-Time WebGL Shader Backdrop */
+  #gl-bg {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    z-index: 1;
+    display: block;
+  }
+
+  /* Layer 2: Full-Bleed 3D Perspective + Physics + Shatter Canvas */
+  #fx-3d {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    z-index: 5;
+    display: block;
+  }
+
+  /* Subtle Cinema Vignette & Grain (disabled in Boring PPT mode) */
+  #cinema-vignette {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(4, 6, 6, 0.52) 100%);
+    opacity: 1;
+    transition: opacity 0.6s ease;
+  }
+  #stage.is-boring #cinema-vignette,
+  #stage.is-light #cinema-vignette {
+    opacity: 0;
+  }
+
+  /* Screen Flash for Shatter / Domino Impact */
+  #flash-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    pointer-events: none;
+    background: #fff8ea;
+    opacity: 0;
+  }
+
+  /* =========================================================
+     LAYER 3 · SPATIAL CINEMA TYPOGRAPHY SCENES
+     ========================================================= */
+  #scenes-layer {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 900px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.42s;
+  }
+  .scene.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+  }
+  .scene.exiting {
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
+    transition: opacity 0.32s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.34s;
+  }
+  .scene.exiting .k {
+    opacity: 0;
+    transform: translate3d(0, -18px, 0);
+    filter: blur(6px);
+    transition: opacity 0.28s ease-in, transform 0.32s ease-in, filter 0.28s ease-in;
+    transition-delay: 0s !important;
+  }
+
+  /* Subtle Cinema Cut Badge in Top HUD */
+  .hud-cut-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(230, 184, 106, 0.42);
+    background: rgba(230, 184, 106, 0.14);
+    color: var(--hud-accent);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    opacity: 0;
+    transform: translateX(-8px);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .hud-cut-tag.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Kinetic Film-Title Reveal */
+  .scene .k {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+    filter: blur(5px);
+    transition:
+      opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .scene.active .k {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0px);
+  }
+  .scene.active .k1 { transition-delay: 0.08s; }
+  .scene.active .k2 { transition-delay: 0.22s; }
+  .scene.active .k3 { transition-delay: 0.36s; }
+  .scene.active .k4 { transition-delay: 0.50s; }
+  .scene.active .k5 { transition-delay: 0.66s; }
+
+  /* Reusable Cinema Text Styling (NO BOXES / NO CARDS) */
+  .c-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.26em;
+    color: var(--gold);
+    margin-bottom: 16px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  }
+  .c-kicker::before {
+    content: "";
+    width: 28px;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .c-title {
+    font-family: var(--font-serif);
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    text-shadow: 0 10px 40px rgba(0, 0, 0, 0.78), 0 2px 10px rgba(0, 0, 0, 0.65);
+  }
+  .c-title .g {
+    background: linear-gradient(95deg, #fff2cc 0%, #f5ce7d 52%, #e2a952 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.78));
+  }
+  .c-title .e {
+    color: #84dfc0;
+  }
+  .c-title .r {
+    color: #ff8b72;
+  }
+
+  .c-lead {
+    font-size: 19px;
+    line-height: 1.75;
+    color: rgba(245, 241, 232, 0.86);
+    margin-top: 18px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.92);
+  }
+
+  .c-stat-row {
+    display: flex;
+    gap: 36px;
+    margin-top: 26px;
+  }
+  .c-stat {
+    border-left: 2px solid var(--gold);
+    padding-left: 16px;
+  }
+  .c-stat.sage { border-left-color: var(--sage); }
+  .c-stat.crimson { border-left-color: var(--crimson); }
+  .c-stat-val {
+    font-family: var(--font-serif);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--gold-hi);
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.85);
+  }
+  .c-stat.sage .c-stat-val { color: #95ebd0; }
+  .c-stat.crimson .c-stat-val { color: #ff9c87; }
+  .c-stat-lbl {
+    font-size: 13.5px;
+    color: rgba(245, 241, 232, 0.78);
+    margin-top: 5px;
+    letter-spacing: 0.05em;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+  }
+
+  .c-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(230, 184, 106, 0.55);
+    background: rgba(10, 15, 14, 0.62);
+    backdrop-filter: blur(12px);
+    color: var(--gold-hi);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.25s ease;
+  }
+  .c-pill-btn:hover {
+    background: rgba(230, 184, 106, 0.22);
+    border-color: var(--gold-hi);
+    transform: translateY(-2px);
+  }
+
+  /* =========================================================
+     PER-SCENE SPATIAL COMPOSITIONS (ZERO OVERLAP ZONES)
+     ========================================================= */
+  /* Scene 01: Boring PPT subtle click prompt only (PPT itself painted on canvas so it SHATTERS!) */
+  .s01-hint {
+    position: absolute;
+    left: 72px;
+    bottom: 24px;
+    font-family: "PMingLiU", "Microsoft JhengHei", sans-serif;
+    font-size: 13px;
+    color: #7b848c;
+    letter-spacing: 0.04em;
+  }
+
+  /* Scene 02: Shattered Void -> Yangmingshan Cinema Title */
+  .s02-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: 120px;
+  }
+  .s02-big {
+    font-family: var(--font-serif);
+    font-size: 98px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.15;
+    text-shadow: 0 18px 60px rgba(0, 0, 0, 0.9);
+  }
+  .s02-sub {
+    font-size: 22px;
+    line-height: 1.75;
+    max-width: 780px;
+    color: rgba(245, 241, 232, 0.88);
+    margin-top: 26px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+  }
+  .s02-year {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 0.42em;
+    color: var(--gold);
+    margin-top: 16px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Scene 03: Top-Left Floating Copy over 3D Taipei Moat */
+  .s03-copy {
+    position: absolute;
+    left: 76px;
+    top: 94px;
+    max-width: 650px;
+  }
+  .s03-copy .c-title {
+    font-size: 46px;
+  }
+  .s03-bottom-note {
+    position: absolute;
+    left: 76px;
+    bottom: 84px;
+    max-width: 520px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: rgba(245, 241, 232, 0.78);
+    border-left: 2px solid var(--sage);
+    padding-left: 16px;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Scene 04: 42°C Thermal Lava vs Mountain Wind */
+  .s04-head {
+    position: absolute;
+    left: 76px;
+    top: 86px;
+    max-width: 1220px;
+  }
+  .s04-head .c-title {
+    font-size: 48px;
+  }
+  .s04-temp-left {
+    position: absolute;
+    left: 76px;
+    bottom: 88px;
+  }
+  .s04-temp-right {
+    position: absolute;
+    right: 76px;
+    bottom: 88px;
+    text-align: right;
+  }
+  .s04-giant-num {
+    font-family: var(--font-serif);
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 8px 34px rgba(0, 0, 0, 0.88);
+  }
+  .s04-giant-sub {
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    margin-top: 8px;
+    color: rgba(245, 241, 232, 0.88);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+  }
+  .s04-wind-tip {
+    position: absolute;
+    left: 50%;
+    bottom: 94px;
+    transform: translateX(-50%);
+    font-size: 13.5px;
+    letter-spacing: 0.14em;
+    color: #9be8cd;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(115, 199, 168, 0.38);
+    background: rgba(8, 18, 16, 0.58);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Scene 05: Beishike Palo Alto Star-River */
+  .s05-copy {
+    position: absolute;
+    left: 76px;
+    top: 90px;
+    max-width: 720px;
+  }
+  .s05-foot {
+    position: absolute;
+    left: 76px;
+    bottom: 84px;
+    display: flex;
+    gap: 44px;
+  }
+
+  /* Scene 06: 3D Domino Collapse Physics */
+  .s06-copy {
+    position: absolute;
+    left: 76px;
+    top: 86px;
+    max-width: 820px;
+  }
+  .s06-bottom {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    bottom: 82px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  /* Scene 07: Interactive 3D Exploded Hologram */
+  .s07-left {
+    position: absolute;
+    left: 76px;
+    top: 112px;
+    width: 522px;
+  }
+  .s07-left .c-title {
+    font-size: 42px;
+    line-height: 1.26;
+  }
+  .s07-controls {
+    margin-top: 28px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .s07-toggle-btn {
+    padding: 10px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(115, 199, 168, 0.45);
+    background: rgba(8, 18, 17, 0.68);
+    color: #bceee0;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.25s ease;
+  }
+  .s07-toggle-btn.active {
+    background: #1f6b53;
+    border-color: #84dfc0;
+    color: #fff;
+    box-shadow: 0 0 24px rgba(115, 199, 168, 0.35);
+  }
+  .s07-drag-hint {
+    margin-top: 18px;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: rgba(245, 241, 232, 0.58);
+  }
+
+  /* Scene 08: Longevity 3D Heartbeat Terrain */
+  .s08-head {
+    position: absolute;
+    left: 76px;
+    top: 88px;
+    max-width: 860px;
+  }
+  .s08-right-stat {
+    position: absolute;
+    right: 76px;
+    top: 104px;
+    text-align: right;
+  }
+
+  /* Scene 09: Twilight Koelreuteria Alley */
+  .s09-copy {
+    position: absolute;
+    left: 76px;
+    top: 96px;
+    max-width: 740px;
+  }
+  .s09-copy .c-title {
+    font-size: 46px;
+  }
+  .s09-quote {
+    position: absolute;
+    left: 76px;
+    bottom: 88px;
+    max-width: 635px;
+    font-family: var(--font-serif);
+    font-size: 20.5px;
+    line-height: 1.72;
+    color: var(--gold-hi);
+    border-left: 2px solid var(--gold);
+    padding-left: 18px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Scene 10: 3D K-Rift + Interactive Scrubber */
+  .s10-head {
+    position: absolute;
+    left: 76px;
+    top: 84px;
+    max-width: 1340px;
+  }
+  .s10-head .c-title {
+    font-size: 44px;
+  }
+  .s10-scrubber {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    bottom: 80px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    pointer-events: auto;
+  }
+  .s10-ms {
+    flex: 1;
+    padding: 14px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(245, 241, 232, 0.16);
+    background: rgba(8, 12, 12, 0.66);
+    backdrop-filter: blur(12px);
+    text-align: left;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    cursor: pointer;
+    transition: all 0.28s ease;
+  }
+  .s10-ms:hover, .s10-ms.active {
+    border-color: var(--gold);
+    background: rgba(230, 184, 106, 0.16);
+    transform: translateY(-3px);
+  }
+  .s10-ms .yr {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .s10-ms .tt {
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .s10-ms .ds {
+    font-size: 12.8px;
+    color: rgba(245, 241, 232, 0.74);
+  }
+
+  /* Scene 11: Luminous Limestone Daylight 3D Compass Constellation */
+  .s11-head {
+    position: absolute;
+    left: 76px;
+    top: 82px;
+    max-width: 1340px;
+  }
+  .s11-head .c-kicker {
+    color: #1a5c46;
+    text-shadow: none;
+  }
+  .s11-head .c-title {
+    color: #141c19;
+    font-size: 44px;
+    text-shadow: none;
+  }
+  .s11-head .c-title .em {
+    color: #1a5c46;
+  }
+  .s11-quad {
+    position: absolute;
+    width: 455px;
+    height: 214px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 22px 26px;
+    border-radius: 14px;
+    background: rgba(255, 253, 247, 0.78);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(20, 28, 25, 0.14);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .s11-quad:hover, .s11-quad.lit {
+    background: rgba(255, 253, 247, 0.95);
+    border-color: #1a5c46;
+    transform: translateY(-4px);
+    box-shadow: 0 18px 42px rgba(20, 28, 25, 0.12);
+  }
+  .s11-quad.q1 { left: 76px; top: 242px; }
+  .s11-quad.q2 { right: 76px; top: 242px; }
+  .s11-quad.q3 { left: 76px; top: 494px; }
+  .s11-quad.q4 { right: 76px; top: 494px; }
+  .s11-qnum {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: #b4701c;
+    letter-spacing: 0.14em;
+    margin-bottom: 6px;
+  }
+  .s11-quad h3 {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    color: #141c19;
+    margin-bottom: 8px;
+  }
+  .s11-quad p {
+    font-size: 14.8px;
+    line-height: 1.62;
+    color: rgba(20, 28, 25, 0.78);
+  }
+  .s11-quad p strong {
+    color: #1a5c46;
+  }
+  .s11-foot {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    bottom: 78px;
+    padding: 14px 24px;
+    border-radius: 10px;
+    background: rgba(18, 28, 24, 0.92);
+    color: #f4efe4;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .s11-foot b { color: var(--gold-hi); }
+
+  /* Scene 12: Volumetric Dawn Manifesto */
+  .s12-wrap {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: 54px;
+  }
+  .s12-title {
+    font-family: var(--font-serif);
+    font-size: 62px;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: 0.04em;
+    text-shadow: 0 12px 48px rgba(0, 0, 0, 0.72);
+  }
+  .s12-desc {
+    font-size: 20px;
+    line-height: 1.85;
+    max-width: 820px;
+    margin-top: 24px;
+    color: rgba(250, 244, 232, 0.9);
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.88);
+  }
+  .s12-btns {
+    margin-top: 38px;
+    display: flex;
+    gap: 16px;
+  }
+  .s12-stamp {
+    margin-top: 34px;
+    padding: 7px 22px;
+    border-radius: 999px;
+    background: rgba(6, 10, 9, 0.58);
+    border: 1px solid rgba(250, 224, 168, 0.22);
+    backdrop-filter: blur(8px);
+    font-size: 13px;
+    letter-spacing: 0.24em;
+    color: rgba(252, 246, 234, 0.94);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  }
+
+  /* =========================================================
+     MINIMALIST CINEMA HUD CHROME
+     ========================================================= */
+  .hud-top {
+    position: absolute;
+    top: 22px;
+    left: 76px;
+    right: 76px;
+    height: 36px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    color: var(--hud-ink);
+    transition: opacity 0.6s ease, color 0.6s ease;
+  }
+  #stage.is-boring .hud-top {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .hud-left-tag {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--hud-dim);
+  }
+  .hud-dot-live {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--hud-accent);
+    box-shadow: 0 0 12px var(--hud-accent);
+  }
+  .hud-ch {
+    color: var(--hud-ink);
+    font-weight: 500;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  .hud-btn {
+    height: 32px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--hud-border);
+    background: var(--hud-bg);
+    backdrop-filter: blur(10px);
+    color: var(--hud-ink);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    letter-spacing: 0.06em;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .hud-btn:hover {
+    border-color: var(--hud-accent);
+  }
+  .hud-btn.active-on {
+    border-color: var(--hud-accent);
+    color: var(--hud-accent);
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+  }
+  .eq-bars span {
+    width: 2px;
+    height: 3px;
+    background: var(--hud-accent);
+    border-radius: 2px;
+  }
+  .hud-btn.playing .eq-bars span:nth-child(1) { animation: b1 1.0s infinite; }
+  .hud-btn.playing .eq-bars span:nth-child(2) { animation: b2 0.78s infinite; }
+  .hud-btn.playing .eq-bars span:nth-child(3) { animation: b3 1.15s infinite; }
+  @keyframes b1 { 0%,100%{height:3px} 50%{height:10px} }
+  @keyframes b2 { 0%,100%{height:6px} 50%{height:12px} }
+  @keyframes b3 { 0%,100%{height:3px} 50%{height:8px} }
+
+  /* Bottom-Right Page Number (Strictly visible on ALL 12 slides!) */
+  .hud-bottom {
+    position: absolute;
+    bottom: 22px;
+    left: 76px;
+    right: 76px;
+    height: 32px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .hud-rail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+    transition: opacity 0.5s ease;
+  }
+  #stage.is-boring .hud-rail {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .rail-pip {
+    width: 16px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--hud-border);
+    cursor: pointer;
+    transition: all 0.32s ease;
+  }
+  .rail-pip:hover { transform: scaleY(1.8); background: var(--hud-dim); }
+  .rail-pip.active { width: 34px; background: var(--hud-accent); }
+
+  .hud-page {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    pointer-events: auto;
+    cursor: pointer;
+    margin-left: auto;
+  }
+  .hud-prog-bar {
+    width: 82px;
+    height: 2px;
+    background: var(--hud-border);
+    overflow: hidden;
+    transition: opacity 0.4s ease;
+  }
+  #stage.is-boring .hud-prog-bar { opacity: 0; }
+  .hud-prog-fill {
+    height: 100%;
+    width: 8.33%;
+    background: var(--hud-accent);
+    transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .hud-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--hud-ink);
+    transition: color 0.5s ease;
+  }
+  .hud-num span.tot { color: var(--hud-dim); font-weight: 400; }
+
+  #stage.is-boring .hud-num {
+    color: #5b6670;
+    font-family: "Calibri", "Microsoft JhengHei", sans-serif;
+    font-weight: 400;
+  }
+  #stage.is-boring .hud-num span.tot { color: #8c96a0; }
+
+  /* Subtle side hover arrows */
+  .edge-arrow {
+    position: absolute;
+    top: 72px;
+    bottom: 72px;
+    width: 72px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+  }
+  .edge-arrow.left { left: 0; }
+  .edge-arrow.right { right: 0; }
+  .edge-arrow:hover { opacity: 1; }
+  #stage.is-boring .edge-arrow { display: none; }
+  .edge-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--hud-border);
+    background: var(--hud-bg);
+    backdrop-filter: blur(8px);
+    color: var(--hud-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  /* Chapter Index Modal */
+  #index-modal {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: rgba(7, 10, 10, 0.95);
+    backdrop-filter: blur(18px);
+    padding: 72px 90px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.24s ease, visibility 0s linear 0.24s;
+  }
+  #index-modal.open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.24s ease, visibility 0s linear 0s;
+  }
+  .idx-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .idx-head h2 {
+    font-family: var(--font-serif);
+    font-size: 28px;
+    color: var(--ink);
+    letter-spacing: 0.08em;
+  }
+  .idx-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .idx-card {
+    padding: 18px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(245, 241, 232, 0.14);
+    background: rgba(255, 255, 255, 0.035);
+    cursor: pointer;
+    transition: all 0.22s ease;
+  }
+  .idx-card:hover, .idx-card.curr {
+    border-color: var(--gold);
+    background: rgba(230, 184, 106, 0.12);
+    transform: translateY(-2px);
+  }
+  .idx-card .n { font-family: var(--font-mono); font-size: 12px; color: var(--gold); margin-bottom: 6px; }
+  .idx-card .t { font-family: var(--font-serif); font-size: 16.5px; color: var(--ink); line-height: 1.4; }
+</style>
+</head>
+<body class="boring-mode">
+<div id="viewport">
+  <div id="stage" class="is-boring">
+    <canvas id="gl-bg"></canvas>
+    <canvas id="fx-3d"></canvas>
+    <div id="cinema-vignette"></div>
+    <div id="flash-overlay"></div>
+
+    <!-- Top Cinema HUD -->
+    <header class="hud-top">
+      <div class="hud-left-tag">
+        <span class="hud-dot-live"></span>
+        <span class="hud-ch" id="hud-chapter">座標粉碎</span>
+        <span class="hud-cut-tag" id="hud-cut-tag"></span>
+        <span style="opacity:0.35;">|</span>
+        <span style="font-family:var(--font-mono);font-size:12px;">25.1185°N · 121.5316°E · 天母 2036</span>
+      </div>
+      <div class="hud-actions">
+        <button class="hud-btn" id="btn-auto" title="電影自動放映模式（快捷鍵 A）">▶ 自動放映</button>
+        <button class="hud-btn" id="btn-audio" title="即時合成音效開關（快捷鍵 M）">
+          <span class="eq-bars"><span></span><span></span><span></span></span>
+          <span id="audio-lbl">即時聲景</span>
+        </button>
+        <button class="hud-btn" id="btn-fs" title="全螢幕切換（快捷鍵 F）">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <div class="edge-arrow left" id="nav-prev" title="上一幕（←）"><div class="edge-circle">‹</div></div>
+    <div class="edge-arrow right" id="nav-next" title="下一幕（→）"><div class="edge-circle">›</div></div>
+
+    <!-- =======================================================
+         12 FULL-SCREEN CINEMA SCENES (TYPOGRAPHY OVER 3D WORLD)
+         ======================================================= -->
+    <main id="scenes-layer">
+
+      <!-- SCENE 01: THE BORING PPT TRAP (rendered live on Canvas so it physically shatters in 3D!) -->
+      <section class="scene active" data-i="0" data-ch="舊簡報陷阱" data-mode="boring">
+        <div class="s01-hint">點擊任意處或按 → 翻到下一頁</div>
+      </section>
+
+      <!-- SCENE 02: SHATTERED REALITY -> 3D YANGMINGSHAN FLYTHROUGH -->
+      <section class="scene" data-i="1" data-ch="序幕 · 拋開舊座標" data-mode="dark">
+        <div class="s02-wrap">
+          <div class="c-kicker k k1">忘掉剛才那張 1998 年的簡報</div>
+          <h1 class="s02-big k k2">天母買房的<span style="background:linear-gradient(95deg,#fbe4b2,#e6b86a,#cf9545);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">未來十年</span></h1>
+          <div class="s02-year k k3">2026 — 2036 · 台北房地產的底層物理翻轉</div>
+          <p class="s02-sub k k4">
+            當氣候、算力、自駕與長壽醫學同時改寫城市規則，<br>
+            天母過去被嫌棄的每一個缺點，正集體變成全台北最昂貴的護城河。
+          </p>
+        </div>
+      </section>
+
+      <!-- SCENE 03: NO-MRT EMERALD FORCEFIELD -->
+      <section class="scene" data-i="2" data-ch="第一幕 · 沒有捷運的防火牆" data-mode="dark">
+        <div class="s03-copy">
+          <div class="c-kicker k k1">01 · 移動革命與空間排他性</div>
+          <h2 class="c-title k k2">「沒有捷運」不是致命傷，<br>是天母最貴的<span class="e">物理防火牆</span></h2>
+          <p class="c-lead k k3">
+            L4 無人自駕車抹平了最後一哩——家門口就是站點。<br>
+            當台北每個捷運樞紐都淪為超高容積噪音核心，唯有缺乏軌道穿心的天母，被磺溪與芝山岩永久鎖死在低密度靜音結界裡。
+          </p>
+          <div class="c-stat-row k k4">
+            <div class="c-stat">
+              <div class="c-stat-val">8 分鐘</div>
+              <div class="c-stat-lbl">自駕光廊無縫直抵北士科</div>
+            </div>
+            <div class="c-stat sage">
+              <div class="c-stat-val">0 轉運站</div>
+              <div class="c-stat-lbl">永久隔絕過境人潮與分貝</div>
+            </div>
+          </div>
+        </div>
+        <div class="s03-bottom-note k k5">
+          移動滑鼠可微調 3D 航拍視角：左側紅熱脈動為市中心捷運高密度帶，翠綠光幕即磺溪結界。
+        </div>
+      </section>
+
+      <!-- SCENE 04: 42°C BASIN THERMAL LAVA VS MOUNTAIN WIND -->
+      <section class="scene" data-i="3" data-ch="第二幕 · 42°C 氣候主權" data-mode="dark">
+        <div class="s04-head">
+          <div class="c-kicker k k1">02 · 氣候套利與微氣候主權</div>
+          <h2 class="c-title k k2">當台北盆地站上 <span class="r">42°C</span>，海拔與風廊就是房價</h2>
+          <p class="c-lead k k3" style="max-width:740px;">
+            盆地中心被水泥熱島徹底鎖死；唯獨背倚陽明山麓、面迎磺溪與忠誠路欒樹冠的天母，每晚承接山谷下沉冷風——涼爽與能開窗呼吸，將直接計入每坪單價。
+          </p>
+        </div>
+        <div class="s04-temp-left k k4">
+          <div class="s04-giant-num" style="color:#ff866b;">41.8°C</div>
+          <div class="s04-giant-sub">信義・大安盆地核心｜熱島蓄熱帶</div>
+        </div>
+        <div class="s04-wind-tip k k5">滑動游標可牽引陽明山冷風衝散熱浪</div>
+        <div class="s04-temp-right k k4">
+          <div class="s04-giant-num" style="color:#85e6c5;">38.2°C</div>
+          <div class="s04-giant-sub">天母樹海坡地｜－3.6°C 天然氣候溢價</div>
+        </div>
+      </section>
+
+      <!-- SCENE 05: BEISHIKE -> TIANMU PALO ALTO STAR-RIVER -->
+      <section class="scene" data-i="4" data-ch="第三幕 · 帕羅奧圖時刻" data-mode="dark">
+        <div class="s05-copy">
+          <div class="c-kicker k k1">03 · 全球算力與財富地軸北移</div>
+          <h2 class="c-title k k2">北士科不只是園區：<br>它是天母的<span class="g">「帕羅奧圖時刻」</span></h2>
+          <p class="c-lead k k3">
+            矽谷身價破億的 AI 創辦人從不住在快速道路旁的玻璃辦公室裡——他們全住進 10 分鐘外的山麓綠樹區。<br>
+            北士科帶來的不再是短期外商租客，而是跨過磺溪定居、鎖定美／歐／日僑國際學區的算力家族。
+          </p>
+        </div>
+        <div class="s05-foot k k4">
+          <div class="c-stat">
+            <div class="c-stat-val">3 大國際校</div>
+            <div class="c-stat-lbl">美・歐・日僑全台唯一閉環</div>
+          </div>
+          <div class="c-stat sage">
+            <div class="c-stat-val">一溪之隔</div>
+            <div class="c-stat-lbl">承接全球動能，隔絕園區喧囂</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 06: 3D DOMINO COLLAPSE OF MATCHBOX TOWERS -->
+      <section class="scene" data-i="5" data-ch="第四幕 · 鳥籠的骨牌坍塌" data-mode="dark">
+        <div class="s06-copy">
+          <div class="c-kicker k k1">04 · 打破「屋齡焦慮」的物理重估</div>
+          <h2 class="c-title k k2">高公設鳥籠正在過時，<br><span class="g">低公設大基地老名宅</span>正在翻身</h2>
+          <p class="c-lead k k3" style="max-width:680px;">
+            買 40 坪新大樓，38% 買到梯廳與車道，實住僅 24.8 坪、持分極薄。<br>
+            天母 1990s 大基地華廈公設僅 14%，實住高達 34.4 坪、持分厚達 3.2 倍。
+          </p>
+        </div>
+        <div class="s06-bottom k k4">
+          <div class="c-stat-row" style="margin-top:0;">
+            <div class="c-stat crimson">
+              <div class="c-stat-val">24.8 坪</div>
+              <div class="c-stat-lbl">40 坪新大樓實住（公設 38%）</div>
+            </div>
+            <div class="c-stat sage">
+              <div class="c-stat-val">34.4 坪</div>
+              <div class="c-stat-lbl">天母老名宅實住（＋39% 空間）</div>
+            </div>
+            <div class="c-stat">
+              <div class="c-stat-val">3.2 倍</div>
+              <div class="c-stat-lbl">不可複製的土地持分厚度</div>
+            </div>
+          </div>
+          <button class="c-pill-btn" id="btn-replay-domino">↺ 再看一次骨牌坍塌</button>
+        </div>
+      </section>
+
+      <!-- SCENE 07: INTERACTIVE 3D EXPLODED HOLOGRAM -->
+      <section class="scene" data-i="6" data-ch="第五幕 · 人機共居個人總部" data-mode="dark">
+        <div class="s07-left">
+          <div class="c-kicker k k1">05 · AI 時代的 3D 空間解構</div>
+          <h2 class="c-title k k2">外殼與科技全能升級，<br>唯有<span class="e">土地與棟距</span>買不到</h2>
+          <p class="c-lead k k3" style="font-size:17.5px;">
+            2036 年的家是一人獨角獸的決策總部、家庭人形機器人的協作場域、72 小時光儲微電網堡壘。<br>
+            把省下的新屋溢價投入模組化翻新，就能在老基地裡長出一座蘋果等級的未來棲地。
+          </p>
+          <div class="s07-controls k k4">
+            <button class="s07-toggle-btn active" id="btn-holo-explode">層級 3D 炸開透視</button>
+            <button class="s07-toggle-btn" id="btn-holo-assemble">完整結構組裝</button>
+          </div>
+          <div class="s07-drag-hint k k5">移動滑鼠可 360° 微幅旋轉檢視全息建築結構</div>
+        </div>
+      </section>
+
+      <!-- SCENE 08: LONGEVITY 3D HEARTBEAT MOUNTAIN TERRAIN -->
+      <section class="scene" data-i="7" data-ch="第六幕 · 台北的瑞士蒙特勒" data-mode="dark">
+        <div class="s08-head">
+          <div class="c-kicker k k1">06 · 超高齡與長壽醫學壟斷帶</div>
+          <h2 class="c-title k k2">這不是退休養老區，<br>這是台北的<span class="g">「瑞士蒙特勒」</span></h2>
+          <p class="c-lead k k3" style="max-width:700px;">
+            2035 年台灣 65 歲以上突破 28%，最富有的世代要的是 95 歲依然健步如飛的健康餘命。榮總、振興精準醫療與磺溪平地綠道，合體為無可取代的長壽定價權。
+          </p>
+        </div>
+        <div class="s08-right-stat k k4">
+          <div class="c-stat" style="border-left:none;border-right:2px solid var(--gold);padding:0 16px 0 0;">
+            <div class="c-stat-val">＜ 8 分鐘</div>
+            <div class="c-stat-lbl">家門直抵榮總與振興醫學廊帶</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 09: TWILIGHT KOELREUTERIA CURATED ALLEY -->
+      <section class="scene" data-i="8" data-ch="第七幕 · 後百貨黃昏沙龍" data-mode="dark">
+        <div class="s09-copy">
+          <div class="c-kicker k k1">07 · 商圈的死與生</div>
+          <h2 class="c-title k k2">大型百貨會消融，<br><span class="g">鄰里策展經濟</span>將讓天母更性感</h2>
+          <p class="c-lead k k3" style="max-width:600px;">
+            當 AI 選品與無人配送讓標準化商場失去存在感，天母低矮、分散、欒樹成蔭的靜巷肌理，反而成為酸種麵包坊、獨立藝廊、黑膠清吧與預約制私廚的最佳舞台。
+          </p>
+        </div>
+        <div class="s09-quote k k4">
+          「演算法讓標準化商品趨近免費；<br>無法下載的街區氣味與人際溫度，才是最暴利的稀缺資產。」
+        </div>
+      </section>
+
+      <!-- SCENE 10: 3D K-SHAPED REALITY RIFT + SCRUBBER -->
+      <section class="scene" data-i="9" data-ch="第八幕 · 收藏品定價維度撕裂" data-mode="dark">
+        <div class="s10-head">
+          <div class="c-kicker k k1">08 · 資產本質的結構性大分化</div>
+          <h2 class="c-title k k2">房價不再跟著薪水跑：天母進入<span class="g">「收藏品定價」</span></h2>
+          <p class="c-lead k k3" style="margin-top:10px;max-width:860px;font-size:17.5px;">
+            少子化與 AI 模組建房讓同質通勤宅走入通縮；不可再生的山麓地景資產與薪資徹底脫鉤，撕開 × 2.4 倍的 K 型平行世界。
+          </p>
+        </div>
+        <div class="s10-scrubber k k4">
+          <button class="s10-ms active" data-k="0">
+            <div class="yr">2028 · 第一道裂縫</div>
+            <div class="tt">北士科算力總部全面量產</div>
+            <div class="ds">高薪研發與創辦人跨溪置產，天母大坪數庫存快速收斂</div>
+          </button>
+          <button class="s10-ms" data-k="1">
+            <div class="yr">2031 · 加速斷裂</div>
+            <div class="tt">自駕平權 × 42°C 酷暑常態</div>
+            <div class="ds">無捷運折價歸零，山麓微氣候與低密度靜音溢價全面爆發</div>
+          </button>
+          <button class="s10-ms" data-k="2">
+            <div class="yr">2036 · 維度鎖死（×2.4 倍）</div>
+            <div class="tt">超高齡鎖倉 × 收藏品定價</div>
+            <div class="ds">天母地景宅估值攀至 198，同質通勤小宅滑落至 82</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCENE 11: LUMINOUS LIMESTONE 3D ARCHITECTURAL COMPASS -->
+      <section class="scene" data-i="10" data-ch="第九幕 · 2036 買方羅盤" data-mode="light">
+        <div class="s11-head">
+          <div class="c-kicker k k1">09 · 未來十年的四條反直覺法則</div>
+          <h2 class="c-title k k2">如果今天要在天母買房，請對準這座<span class="em">四象限羅盤</span></h2>
+        </div>
+
+        <div class="s11-quad q1 k k2" data-q="0">
+          <div class="s11-qnum">象限 01 · 不可複製性優先</div>
+          <h3>買「微地景」，不要買「虛門牌」</h3>
+          <p>鎖定<strong>磺溪第一排、忠誠路樹海與中山北七段靜巷</strong>。十年後撐起收藏價的不是燙金路名，而是永恆不被遮擋的樹冠與風廊。</p>
+        </div>
+        <div class="s11-quad q2 k k3" data-q="1">
+          <div class="s11-qnum">象限 02 · 空間與土地套利</div>
+          <h3>買「高持分老名宅」，用技術降維升級</h3>
+          <p>鎖定 <strong>25–40 年低公設（＜20%）大基地 RC／SC 華廈</strong>，將省下的新屋溢價投入氣密窗、光儲微電網與全平無障礙改造。</p>
+        </div>
+        <div class="s11-quad q3 k k4" data-q="2">
+          <div class="s11-qnum">象限 03 · 雙引擎交集卡位</div>
+          <h3>卡位「雙 10 分鐘黃金交叉帶」</h3>
+          <p>鎖定<strong>「10 分鐘北士科 × 10 分鐘榮總振興」</strong>的交集（榮華特區、天母西路、忠誠西側），一次承接科技與長壽雙買盤。</p>
+        </div>
+        <div class="s11-quad q4 k k5" data-q="3">
+          <div class="s11-qnum">象限 04 · 流動性與彈性重構</div>
+          <h3>用「同域不同戶」取代百坪單戶</h3>
+          <p>改在<strong>同社區或步行 5 分鐘內分買兩戶（35–50 坪工作宅＋長壽宅）</strong>，三代照應、各自隱私與未來變現力同時最大化。</p>
+        </div>
+
+        <div class="s11-foot k k5">
+          <b>現場看房新檢核</b>
+          <span>別只問離捷運幾分鐘——請問：下午三點西曬溫度、開窗分貝、土地持分坪數，以及步行五分鐘內有幾座公園。</span>
+        </div>
+      </section>
+
+      <!-- SCENE 12: VOLUMETRIC DAWN MANIFESTO -->
+      <section class="scene" data-i="11" data-ch="終幕 · 慢世界入場券" data-mode="dark">
+        <div class="s12-wrap">
+          <div class="c-kicker k k1">終幕 · 天母 2036</div>
+          <h2 class="s12-title k k2">
+            你買的不是一間房子，<br>
+            而是一張 2036 年的<span style="background:linear-gradient(95deg,#fff0ca,#e6b86a,#df9658);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">「慢世界入場券」</span>。
+          </h2>
+          <p class="s12-desc k k3">
+            當演算法將世界推向極速、擁擠與高溫，人類最奢侈的渴望終將回歸本質——<br>
+            推開窗的陽明山涼風、欒樹篩落的清晨光影、走得到摯愛與頂級醫療的從容日常。<br>
+            在天母置產，從來不是懷舊，而是對下一個十年最清醒的遠見。
+          </p>
+          <div class="s12-btns k k4">
+            <button class="c-pill-btn" id="btn-replay-all">↺ 再經歷一次破錨之旅（含碎裂開場）</button>
+            <button class="c-pill-btn" id="btn-auto-end">▶ 啟動電影自動放映</button>
+          </div>
+          <div class="s12-stamp k k5">北緯 25°07′ · 東經 121°31′ · 陽明山麓 · 台北天母 2026–2036</div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Cinema HUD (Page Number strictly bottom-right) -->
+    <footer class="hud-bottom">
+      <div class="hud-rail" id="hud-rail"></div>
+      <div class="hud-page" id="hud-page" title="點擊開啟十二幕總覽">
+        <div class="hud-prog-bar"><div class="hud-prog-fill" id="hud-prog"></div></div>
+        <div class="hud-num"><span id="pg-now">01</span> <span class="tot">/ 12</span></div>
+      </div>
+    </footer>
+
+    <!-- Chapter Overview Modal -->
+    <div id="index-modal">
+      <div class="idx-head">
+        <h2>十二幕總覽 · 最後一張無聊的房市簡報</h2>
+        <button class="hud-btn" id="btn-close-idx">關閉 ✕</button>
+      </div>
+      <div class="idx-grid" id="idx-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. WEB AUDIO API · CINEMA SYNTHESIZER & PHYSICS FOLEY
+        Strictly silent until first user click (pointerdown)
+     ========================================================= */
+  class CinemaAudio {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.reverb = null;
+      this.padGain = null;
+      this.padOscs = [];
+      this.windGain = null;
+      this.unlocked = false;
+      this.muted = false;
+
+      // Rich cinematic chord palettes per scene mood
+      this.chords = [
+        [65.41, 98.00, 146.83, 220.00], // Deep opening
+        [73.42, 110.00, 174.61, 261.63], // D minor 9 obsidian flythrough
+        [65.41, 98.00, 155.56, 233.08], // C minor 9 protective moat
+        [82.41, 123.47, 185.00, 293.66], // E sus thermal wind
+        [98.00, 146.83, 220.00, 329.63], // G add9 star river
+        [73.42, 110.00, 164.81, 246.94], // D minor 9 domino tension
+        [82.41, 123.47, 196.00, 311.13], // Blueprint hologram
+        [98.00, 146.83, 246.94, 369.99], // G maj7 longevity warmth
+        [87.31, 130.81, 196.00, 293.66], // F maj9 twilight jazz alley
+        [69.30, 110.00, 164.81, 277.18], // K-rift tension
+        [110.00, 164.81, 246.94, 369.99], // A9 luminous daylight compass
+        [73.42, 110.00, 185.00, 277.18, 369.99] // D maj9 soaring dawn
+      ];
+      this.scale = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99];
+    }
+
+    unlock() {
+      if (this.unlocked) {
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.unlocked = true;
+
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.ratio.value = 5;
+
+      this.master = this.ctx.createGain();
+      this.master.gain.setValueAtTime(0.001, this.ctx.currentTime);
+      this.master.gain.exponentialRampToValueAtTime(0.85, this.ctx.currentTime + 0.35);
+
+      this.reverb = this.ctx.createConvolver();
+      this.reverb.buffer = this._makeHallIR(2.8, 2.6);
+      const revG = this.ctx.createGain();
+      revG.gain.value = 0.42;
+
+      this.master.connect(comp);
+      this.reverb.connect(revG);
+      revG.connect(comp);
+      comp.connect(this.ctx.destination);
+
+      this._initDrone();
+      this._syncUI();
+    }
+
+    _makeHallIR(sec, decay) {
+      const sr = this.ctx.sampleRate;
+      const len = Math.floor(sr * sec);
+      const buf = this.ctx.createBuffer(2, len, sr);
+      for (let c = 0; c < 2; c++) {
+        const d = buf.getChannelData(c);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          const e = Math.pow(1 - i / len, decay);
+          lp = lp * 0.76 + (Math.random() * 2 - 1) * e * 0.24;
+          d[i] = lp;
+        }
+      }
+      return buf;
+    }
+
+    _initDrone() {
+      const now = this.ctx.currentTime;
+      // Filtered mountain breeze
+      const nLen = this.ctx.sampleRate * 4;
+      const nBuf = this.ctx.createBuffer(1, nLen, this.ctx.sampleRate);
+      const d = nBuf.getChannelData(0);
+      let b0 = 0, b1 = 0;
+      for (let i = 0; i < nLen; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.996 * b0 + w * 0.03;
+        b1 = 0.975 * b1 + w * 0.05;
+        d[i] = (b0 + b1) * 0.5;
+      }
+      const src = this.ctx.createBufferSource();
+      src.buffer = nBuf;
+      src.loop = true;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 320;
+      bp.Q.value = 0.85;
+      const lfo = this.ctx.createOscillator();
+      lfo.frequency.value = 0.11;
+      const lfoG = this.ctx.createGain();
+      lfoG.gain.value = 160;
+      lfo.connect(lfoG);
+      lfoG.connect(bp.frequency);
+      lfo.start(now);
+
+      this.windGain = this.ctx.createGain();
+      this.windGain.gain.value = 0.001;
+      src.connect(bp);
+      bp.connect(this.windGain);
+      this.windGain.connect(this.master);
+      this.windGain.connect(this.reverb);
+      src.start(now);
+
+      // Warm analog synth pad
+      this.padGain = this.ctx.createGain();
+      this.padGain.gain.value = 0.001;
+      const lp = this.ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 540;
+      this.padGain.connect(lp);
+      lp.connect(this.master);
+      lp.connect(this.reverb);
+
+      const base = this.chords[1];
+      this.padOscs = base.map((f, idx) => {
+        const osc = this.ctx.createOscillator();
+        osc.type = idx === 0 ? 'sine' : idx === 1 ? 'triangle' : 'sine';
+        osc.frequency.value = f;
+        osc.detune.value = idx % 2 === 0 ? -4 : 4;
+        const g = this.ctx.createGain();
+        g.gain.value = idx === 0 ? 0.36 : idx === 1 ? 0.26 : 0.14;
+        osc.connect(g);
+        g.connect(this.padGain);
+        osc.start(now);
+        return osc;
+      });
+    }
+
+    // THE SIGNATURE SHATTER EFFECT: Glitch static -> Glass burst -> 42Hz Cinema Sub-Drop!
+    playShatterExplosion() {
+      if (!this.unlocked || this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      // 1. Glitch digital crackle (0..0.26s)
+      const gLen = Math.floor(this.ctx.sampleRate * 0.26);
+      const gBuf = this.ctx.createBuffer(1, gLen, this.ctx.sampleRate);
+      const gd = gBuf.getChannelData(0);
+      for (let i = 0; i < gLen; i++) {
+        const gate = Math.sin(i * 0.09) > 0.2 ? 1 : 0.1;
+        gd[i] = (Math.random() * 2 - 1) * gate * 0.25;
+      }
+      const gSrc = this.ctx.createBufferSource();
+      gSrc.buffer = gBuf;
+      const gHp = this.ctx.createBiquadFilter();
+      gHp.type = 'bandpass';
+      gHp.frequency.setValueAtTime(1800, now);
+      gHp.frequency.exponentialRampToValueAtTime(420, now + 0.25);
+      const gGain = this.ctx.createGain();
+      gGain.gain.setValueAtTime(0.32, now);
+      gGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      gSrc.connect(gHp); gHp.connect(gGain); gGain.connect(this.master);
+      gSrc.start(now);
+
+      // 2. Cinema 42Hz Sub-Bass Impact Drop at t = 0.26s
+      const tHit = now + 0.26;
+      const sub = this.ctx.createOscillator();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(135, tHit);
+      sub.frequency.exponentialRampToValueAtTime(36, tHit + 0.65);
+      const subG = this.ctx.createGain();
+      subG.gain.setValueAtTime(0.001, tHit);
+      subG.gain.linearRampToValueAtTime(0.68, tHit + 0.015);
+      subG.gain.exponentialRampToValueAtTime(0.001, tHit + 1.85);
+      sub.connect(subG); subG.connect(this.master); subG.connect(this.reverb);
+      sub.start(tHit); sub.stop(tHit + 1.9);
+
+      // 3. 14 Crystalline Glass Shard Pings cascading across 0.26s..1.1s
+      for (let i = 0; i < 14; i++) {
+        const dly = 0.26 + Math.random() * 0.58;
+        const freq = 1400 + Math.random() * 4400;
+        const osc = this.ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + dly);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.88, now + dly + 0.18);
+        const og = this.ctx.createGain();
+        og.gain.setValueAtTime(0.001, now + dly);
+        og.gain.linearRampToValueAtTime(0.075 * (1 - i / 18), now + dly + 0.004);
+        og.gain.exponentialRampToValueAtTime(0.0005, now + dly + 0.22);
+        osc.connect(og); og.connect(this.master); og.connect(this.reverb);
+        osc.start(now + dly); osc.stop(now + dly + 0.24);
+      }
+
+      // 4. Bring in soaring ambient pad & mountain wind
+      this.padGain.gain.setTargetAtTime(0.085, tHit + 0.2, 0.7);
+      this.windGain.gain.setTargetAtTime(0.048, tHit + 0.2, 0.8);
+      this.playChordBloom([293.66, 440.00, 587.33, 659.25], 0.38);
+    }
+
+    playDominoThud(index) {
+      if (!this.unlocked || this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      osc.type = 'sine';
+      const baseF = 115 - index * 5.5;
+      osc.frequency.setValueAtTime(baseF, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.22);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.32, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(g); g.connect(this.master); g.connect(this.reverb);
+      osc.start(now); osc.stop(now + 0.3);
+    }
+
+    playSceneCue(idx, dir) {
+      if (!this.unlocked || this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (idx === 0) {
+        this.padGain.gain.setTargetAtTime(0.001, now, 0.25);
+        this.windGain.gain.setTargetAtTime(0.001, now, 0.25);
+        return;
+      }
+      this.padGain.gain.setTargetAtTime(0.08, now, 0.5);
+      this.windGain.gain.setTargetAtTime(idx === 3 ? 0.095 : 0.045, now, 0.6);
+
+      const chord = this.chords[idx] || this.chords[1];
+      this.padOscs.forEach((o, i) => {
+        const f = chord[i % chord.length];
+        o.frequency.cancelScheduledValues(now);
+        o.frequency.setTargetAtTime(f, now, 0.55);
+      });
+
+      // Soft directional cinema whoosh + harmonic chime
+      const dur = 0.34;
+      const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI) * 0.16;
+      const s = this.ctx.createBufferSource();
+      s.buffer = buf;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 1.8;
+      f.frequency.setValueAtTime(dir > 0 ? 360 : 1400, now);
+      f.frequency.exponentialRampToValueAtTime(dir > 0 ? 1500 : 340, now + dur);
+      const wg = this.ctx.createGain();
+      wg.gain.value = 0.24;
+      s.connect(f); f.connect(wg); wg.connect(this.master); wg.connect(this.reverb);
+      s.start(now);
+
+      const n1 = this.scale[idx % this.scale.length];
+      const n2 = this.scale[(idx + (dir > 0 ? 2 : 5)) % this.scale.length];
+      this.playBell(n1, 0.075, 1.2, 0.02);
+      this.playBell(n2, 0.055, 1.5, 0.1);
+
+      if (idx === 11) {
+        this.playChordBloom([293.66, 369.99, 440.00, 554.37, 659.25, 880.00], 0.15);
+      }
+    }
+
+    // Bespoke Cinema Match-Cut Foley synced to each of the 11 film edits
+    playMatchCutFoley(from, to) {
+      if (!this.unlocked || this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const key = `${from}->${to}`;
+
+      // Heartbeat lub-dub for 07->08 (Beacon Ring -> Longevity Heartbeat)
+      if (key === '6->7') {
+        [0.32, 0.56].forEach((d, i) => {
+          const o = this.ctx.createOscillator();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(i === 0 ? 78 : 66, now + d);
+          o.frequency.exponentialRampToValueAtTime(34, now + d + 0.16);
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.001, now + d);
+          g.gain.linearRampToValueAtTime(i === 0 ? 0.45 : 0.32, now + d + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + d + 0.22);
+          o.connect(g); g.connect(this.master); g.connect(this.reverb);
+          o.start(now + d); o.stop(now + d + 0.24);
+        });
+      }
+      // Mechanical replication ticks for 05->06 (Cube -> 9 Domino Towers)
+      else if (key === '4->5') {
+        for (let i = 0; i < 6; i++) {
+          this.playBell(520 + i * 55, 0.045, 0.12, 0.18 + i * 0.065);
+        }
+      }
+      // X-Ray hologram pneumatic whoosh + ascending fifth for 06->07
+      else if (key === '5->6') {
+        this.playBell(329.63, 0.06, 1.3, 0.36);
+        this.playBell(493.88, 0.06, 1.5, 0.46);
+        this.playBell(739.99, 0.05, 1.7, 0.56);
+      }
+      // Seismic rift crack for 09->10 (Horizon line snapping open into K-Rift)
+      else if (key === '8->9') {
+        const o = this.ctx.createOscillator();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(98, now + 0.44);
+        o.frequency.exponentialRampToValueAtTime(36, now + 0.85);
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass'; lp.frequency.value = 260;
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.001, now + 0.44);
+        g.gain.linearRampToValueAtTime(0.32, now + 0.46);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+        o.connect(lp); lp.connect(g); g.connect(this.master); g.connect(this.reverb);
+        o.start(now + 0.44); o.stop(now + 0.95);
+      }
+      // Golden singing-bowl daylight iris bloom for 10->11
+      else if (key === '9->10') {
+        this.playChordBloom([440.00, 554.37, 659.25, 880.00], 0.36);
+      }
+      // Wind-vortex slingshot harp for 04->05
+      else if (key === '3->4') {
+        [293.66, 369.99, 440.00, 587.33, 739.99].forEach((f, i) => {
+          this.playBell(f, 0.05, 0.9, 0.32 + i * 0.075);
+        });
+      }
+    }
+
+    playChordBloom(freqs, offset = 0) {
+      freqs.forEach((f, i) => this.playBell(f, 0.06, 2.8, offset + i * 0.11));
+    }
+
+    playBell(freq, vol, decay, delay = 0) {
+      if (!this.unlocked || this.muted || !this.ctx) return;
+      const t0 = this.ctx.currentTime + delay;
+      const o1 = this.ctx.createOscillator();
+      const o2 = this.ctx.createOscillator();
+      o1.type = 'sine'; o1.frequency.setValueAtTime(freq, t0);
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2.003, t0);
+      const g2 = this.ctx.createGain();
+      g2.gain.setValueAtTime(0.16, t0);
+      g2.gain.exponentialRampToValueAtTime(0.001, t0 + decay * 0.4);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      o1.connect(g); o2.connect(g2); g2.connect(g);
+      g.connect(this.master); g.connect(this.reverb);
+      o1.start(t0); o2.start(t0);
+      o1.stop(t0 + decay + 0.05); o2.stop(t0 + decay + 0.05);
+    }
+
+    toggleMute() {
+      if (!this.unlocked) { this.unlock(); return; }
+      this.muted = !this.muted;
+      this.master.gain.setTargetAtTime(this.muted ? 0.0001 : 0.85, this.ctx.currentTime, 0.1);
+      this._syncUI();
+    }
+
+    _syncUI() {
+      const btn = document.getElementById('btn-audio');
+      const lbl = document.getElementById('audio-lbl');
+      if (!this.unlocked || this.muted) {
+        btn.classList.remove('playing');
+        lbl.textContent = this.unlocked ? '聲景靜音' : '即時聲景';
+      } else {
+        btn.classList.add('playing');
+        lbl.textContent = '即時聲景中';
+      }
+    }
+  }
+  const sfx = new CinemaAudio();
+
+  /* =========================================================
+     2. 16:9 FULL-SCREEN SCALING
+     ========================================================= */
+  const stage = document.getElementById('stage');
+  stage.setAttribute('tabindex', '0');
+  function fitStage() {
+    const sc = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = `translate(-50%, -50%) scale(${sc})`;
+  }
+  fitStage();
+  window.addEventListener('resize', fitStage);
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(fitStage).observe(document.documentElement);
+
+  const mouse = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5 };
+  window.addEventListener('pointermove', (e) => {
+    mouse.x = Math.max(0, Math.min(1, e.clientX / window.innerWidth));
+    mouse.y = Math.max(0, Math.min(1, e.clientY / window.innerHeight));
+  });
+
+  /* =========================================================
+     3. LAYER 1 · RAW WEBGL GLSL ATMOSPHERIC SHADER ENGINE
+        Zero libraries — 6 seamless volumetric cinema shaders
+     ========================================================= */
+  const glCanvas = document.getElementById('gl-bg');
+  const glDpr = Math.min(window.devicePixelRatio || 1, 1.25);
+  glCanvas.width = Math.round(1600 * glDpr);
+  glCanvas.height = Math.round(900 * glDpr);
+
+  const gl = glCanvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+  let glProg = null, glUni = {};
+
+  if (gl) {
+    const vsSrc = `
+      attribute vec2 a_pos;
+      varying vec2 v_uv;
+      void main() {
+        v_uv = a_pos * 0.5 + 0.5;
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+    const fsSrc = `
+      precision highp float;
+      varying vec2 v_uv;
+      uniform float u_time;
+      uniform vec2 u_mouse;
+      uniform float u_modeA;
+      uniform float u_modeB;
+      uniform float u_mix;
+      uniform float u_shock;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          v += a * noise(p);
+          p = rot * p * 2.04 + vec2(1.7, 9.2);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      vec3 evalMode(float mode, vec2 uv, float t, vec2 m) {
+        vec2 p = uv * vec2(1.777, 1.0);
+
+        // MODE 0: Obsidian Yangmingshan Aurora Night (Scenes 2, 3)
+        if (mode < 0.5) {
+          vec3 col = mix(vec3(0.025, 0.038, 0.036), vec3(0.055, 0.095, 0.085), uv.y * 0.7);
+          float n1 = fbm(p * 1.9 + vec2(t * 0.07, -t * 0.04) + (m - 0.5) * 0.3);
+          float n2 = fbm(p * 3.1 - vec2(t * 0.05, t * 0.06));
+          float ridge = exp(-abs(uv.y - 0.42 - n1 * 0.22) * 7.5);
+          col += vec3(0.18, 0.46, 0.36) * ridge * 0.42;
+          col += vec3(0.85, 0.62, 0.28) * pow(max(0.0, n1 * n2), 2.1) * 0.68;
+          return col;
+        }
+
+        // MODE 1: 42C Taipei Basin Lava vs Yangmingshan Cool Wind (Scene 4)
+        if (mode < 1.5) {
+          float push = (m.x - 0.5) * 0.28;
+          float front = 0.48 + push + sin(uv.y * 5.0 + t * 0.8) * 0.07;
+          float nHeat = fbm(p * 3.0 + vec2(0.0, -t * 0.55));
+          float nWind = fbm(p * 2.6 + vec2(t * 0.65, t * 0.18));
+          vec3 heatCol = mix(vec3(0.14, 0.03, 0.02), vec3(0.88, 0.26, 0.11), smoothstep(0.22, 0.85, nHeat));
+          heatCol += vec3(1.0, 0.62, 0.22) * pow(nHeat, 3.0) * 0.7;
+          vec3 coolCol = mix(vec3(0.025, 0.085, 0.09), vec3(0.16, 0.62, 0.49), smoothstep(0.25, 0.85, nWind));
+          coolCol += vec3(0.65, 0.96, 0.88) * pow(nWind, 3.2) * 0.55;
+          float blend = smoothstep(front - 0.16, front + 0.16, uv.x);
+          vec3 col = mix(heatCol, coolCol, blend);
+          float clash = exp(-abs(uv.x - front) * 16.0);
+          col += vec3(0.95, 0.86, 0.62) * clash * 0.28;
+          return col * 0.84;
+        }
+
+        // MODE 2: Deep Compute Indigo & Blueprint Depth (Scenes 5, 7)
+        if (mode < 2.5) {
+          float d = length((uv - vec2(0.58, 0.5)) * vec2(1.6, 1.0));
+          vec3 col = mix(vec3(0.06, 0.115, 0.125), vec3(0.022, 0.032, 0.042), smoothstep(0.0, 1.05, d));
+          float neb = fbm(p * 2.2 + vec2(t * 0.05, t * 0.03));
+          col += vec3(0.14, 0.42, 0.38) * neb * 0.28;
+          col += vec3(0.85, 0.64, 0.30) * exp(-length(uv - vec2(0.22, 0.62)) * 3.8) * 0.22;
+          return col;
+        }
+
+        // MODE 3: Twilight Burnt Amber & Gallery Dusk (Scenes 6, 9)
+        if (mode < 3.5) {
+          vec3 col = mix(vec3(0.22, 0.125, 0.075), vec3(0.045, 0.055, 0.085), smoothstep(0.0, 0.82, uv.y));
+          float n = fbm(p * 2.4 + vec2(t * 0.04, 0.0));
+          col += vec3(0.92, 0.58, 0.24) * exp(-length((uv - vec2(0.68, 0.32)) * vec2(1.4, 1.0)) * 2.6) * (0.35 + n * 0.25);
+          return col;
+        }
+
+        // MODE 4: K-Shaped Dimensional Reality Rift (Scene 10)
+        if (mode < 4.5) {
+          float splitY = 0.46 + (uv.x - 0.15) * 0.24;
+          float n = fbm(p * 2.8 + vec2(-t * 0.14, t * 0.05));
+          vec3 downCol = vec3(0.05, 0.032, 0.038) + vec3(0.14, 0.05, 0.05) * n;
+          vec3 upCol = vec3(0.03, 0.07, 0.065) + vec3(0.32, 0.24, 0.09) * n;
+          vec3 col = mix(downCol, upCol, smoothstep(splitY - 0.08, splitY + 0.08, uv.y));
+          float plasma = exp(-abs(uv.y - splitY) * 26.0) * smoothstep(0.05, 0.4, uv.x);
+          col += vec3(1.0, 0.82, 0.42) * plasma * 0.75;
+          return col;
+        }
+
+        // MODE 5: Luminous Limestone Daylight Compass (Scene 11)
+        if (mode < 5.5) {
+          float d = length((uv - vec2(0.5, 0.52)) * vec2(1.5, 1.0));
+          vec3 col = mix(vec3(0.975, 0.958, 0.922), vec3(0.895, 0.875, 0.825), smoothstep(0.0, 1.1, d));
+          float grain = fbm(p * 4.5 + vec2(t * 0.02, 0.0));
+          col -= vec3(0.025, 0.015, 0.01) * grain;
+          return col;
+        }
+
+        // MODE 6: Volumetric Yangmingshan Dawn Sunrise (Scenes 8, 12)
+        vec2 sunPos = vec2(0.5 + (m.x - 0.5) * 0.08, 0.28);
+        vec2 delta = (uv - sunPos) * vec2(1.777, 1.0);
+        float dist = length(delta);
+        float ang = atan(delta.y, delta.x);
+        float rays = 0.5 + 0.5 * sin(ang * 14.0 + t * 0.35) * cos(ang * 7.0 - t * 0.22);
+        vec3 sky = mix(vec3(0.46, 0.27, 0.16), vec3(0.035, 0.065, 0.075), smoothstep(0.05, 0.88, uv.y));
+        sky += vec3(1.0, 0.78, 0.42) * exp(-dist * 3.1) * 0.82;
+        sky += vec3(1.0, 0.84, 0.54) * exp(-dist * 1.9) * rays * 0.22;
+        float clouds = fbm(p * 2.6 + vec2(t * 0.06, 0.0));
+        sky += vec3(0.95, 0.72, 0.44) * clouds * exp(-abs(uv.y - 0.36) * 5.0) * 0.22;
+        return sky;
+      }
+
+      void main() {
+        vec2 uv = v_uv;
+        if (u_shock > 0.001) {
+          float r = length(uv - 0.5);
+          uv += normalize(uv - 0.5 + 0.0001) * sin(r * 38.0 - u_time * 18.0) * u_shock * 0.018;
+        }
+        vec3 cA = evalMode(u_modeA, uv, u_time, u_mouse);
+        vec3 cB = evalMode(u_modeB, uv, u_time, u_mouse);
+        vec3 col = mix(cA, cB, smoothstep(0.0, 1.0, u_mix));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function compile(type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        console.warn('Shader error:', gl.getShaderInfoLog(sh));
+        return null;
+      }
+      return sh;
+    }
+    const vs = compile(gl.VERTEX_SHADER, vsSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (vs && fs) {
+      glProg = gl.createProgram();
+      gl.attachShader(glProg, vs);
+      gl.attachShader(glProg, fs);
+      gl.linkProgram(glProg);
+      gl.useProgram(glProg);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(glProg, 'a_pos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      glUni = {
+        time: gl.getUniformLocation(glProg, 'u_time'),
+        mouse: gl.getUniformLocation(glProg, 'u_mouse'),
+        modeA: gl.getUniformLocation(glProg, 'u_modeA'),
+        modeB: gl.getUniformLocation(glProg, 'u_modeB'),
+        mix: gl.getUniformLocation(glProg, 'u_mix'),
+        shock: gl.getUniformLocation(glProg, 'u_shock')
+      };
+      gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    }
+  }
+
+  const sceneToShader = [0, 0, 0, 1, 2, 3, 2, 6, 3, 4, 5, 6];
+  const shaderState = { modeA: 0, modeB: 0, mix: 1, shock: 0 };
+
+  /* =========================================================
+     4. LAYER 2 · 3D PROJECTION + SHATTER PHYSICS + SCENE FX
+     ========================================================= */
+  const fxCanvas = document.getElementById('fx-3d');
+  const fxDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  fxCanvas.width = Math.round(1600 * fxDpr);
+  fxCanvas.height = Math.round(900 * fxDpr);
+  const ctx = fxCanvas.getContext('2d');
+  ctx.setTransform(fxDpr, 0, 0, fxDpr, 0, 0);
+
+  function rrect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.roundRect(x, y, w, h, r);
+  }
+
+  // ---- A. OFFSCREEN "INTENTIONALLY BORING 2004 REALTOR PPT" SNAPSHOT ----
+  const boringCanvas = document.createElement('canvas');
+  boringCanvas.width = 1600;
+  boringCanvas.height = 900;
+  const bctx = boringCanvas.getContext('2d');
+
+  function paintBoringSlide(glitchAmt = 0, showErrorStamp = false) {
+    const c = bctx;
+    c.fillStyle = '#ffffff';
+    c.fillRect(0, 0, 1600, 900);
+
+    // Dated 2004 Corporate Navy Header Bar
+    c.fillStyle = '#1f4e79';
+    c.fillRect(0, 0, 1600, 124);
+    c.fillStyle = '#d9e1f2';
+    c.fillRect(0, 124, 1600, 8);
+
+    c.fillStyle = '#ffffff';
+    c.font = 'bold 42px "PMingLiU", "Microsoft JhengHei", serif';
+    c.textAlign = 'left';
+    c.fillText('天母地區房地產購屋風險與挑戰評估報告', 72, 74);
+    c.fillStyle = '#c9d8eb';
+    c.font = '18px "PMingLiU", "Microsoft JhengHei", sans-serif';
+    c.fillText('內部評估簡報_v3_final.pptx　｜　區域房市研究部　2026 Q4', 72, 108);
+
+    // Left Boring Bullet List
+    c.fillStyle = '#1f4e79';
+    c.font = 'bold 28px "PMingLiU", "Microsoft JhengHei", serif';
+    c.fillText('一、天母購屋四大結構性挑戰', 76, 212);
+    c.strokeStyle = '#bfbfbf';
+    c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(76, 228); c.lineTo(740, 228); c.stroke();
+
+    const bullets = [
+      ['缺乏捷運路網覆蓋', '區內無捷運站點經過，尖峰時段公車與聯外通勤耗時偏長。'],
+      ['平均屋齡高達 38 年', '老舊公寓與華廈比例高，都更整合進度緩慢且修繕成本高。'],
+      ['傳統商圈人潮退潮', '外商派駐人口減少，大型百貨與街邊商圈消費動能下滑。'],
+      ['保守建議配置', '建議買方優先評估重劃區捷運宅與屋齡十年內新成屋案。']
+    ];
+    bullets.forEach(([h, p], i) => {
+      const y = 290 + i * 118;
+      c.fillStyle = '#1f4e79';
+      c.fillRect(82, y - 14, 10, 10);
+      c.fillStyle = '#222222';
+      c.font = 'bold 24px "PMingLiU", "Microsoft JhengHei", serif';
+      c.fillText(h, 106, y);
+      c.fillStyle = '#555555';
+      c.font = '19px "PMingLiU", "Microsoft JhengHei", sans-serif';
+      c.fillText(p, 106, y + 36);
+    });
+
+    // Right Ugly Default Excel 2003 Line Chart Box
+    c.strokeStyle = '#d0d7de';
+    c.lineWidth = 1.5;
+    c.fillStyle = '#fafbfc';
+    c.fillRect(805, 194, 718, 540);
+    c.strokeRect(805, 194, 718, 540);
+
+    c.fillStyle = '#333333';
+    c.font = 'bold 22px "Microsoft JhengHei", sans-serif';
+    c.textAlign = 'center';
+    c.fillText('天母相對購屋吸引力預測（線性推估）', 1164, 242);
+
+    // Chart Grid
+    const gx0 = 885, gx1 = 1475, gy0 = 290, gy1 = 636;
+    c.strokeStyle = '#d8dde3';
+    c.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const y = gy0 + (i / 5) * (gy1 - gy0);
+      c.beginPath(); c.moveTo(gx0, y); c.lineTo(gx1, y); c.stroke();
+      c.fillStyle = '#666666';
+      c.font = '15px "Calibri", sans-serif';
+      c.textAlign = 'right';
+      c.fillText(String(100 - i * 20), gx0 - 14, y + 5);
+    }
+    ['2015', '2020', '2025', '2030', '2035'].forEach((yr, i) => {
+      const x = gx0 + (i / 4) * (gx1 - gx0);
+      c.fillStyle = '#666666';
+      c.textAlign = 'center';
+      c.fillText(yr, x, gy1 + 28);
+    });
+
+    // Boring Blue Excel Line sloping lazily down
+    const pts = [76, 68, 58, 49, 41];
+    c.beginPath();
+    pts.forEach((v, i) => {
+      const x = gx0 + (i / 4) * (gx1 - gx0);
+      const y = gy1 - (v / 100) * (gy1 - gy0) + (glitchAmt ? (Math.random() - 0.5) * glitchAmt * 22 : 0);
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    });
+    c.strokeStyle = '#4472c4';
+    c.lineWidth = 4;
+    c.stroke();
+
+    // Excel Legend
+    c.strokeStyle = '#4472c4';
+    c.lineWidth = 4;
+    c.beginPath(); c.moveTo(1110, 698); c.lineTo(1148, 698); c.stroke();
+    c.fillStyle = '#555555';
+    c.font = '16px "Microsoft JhengHei", sans-serif';
+    c.textAlign = 'left';
+    c.fillText('數列 1（傳統評估模型）', 1158, 704);
+
+    // Dated Grey Footer Line
+    c.strokeStyle = '#d9d9d9';
+    c.lineWidth = 1;
+    c.beginPath(); c.moveTo(72, 836); c.lineTo(1528, 836); c.stroke();
+    c.fillStyle = '#8c96a0';
+    c.font = '13px "Microsoft JhengHei", sans-serif';
+    c.textAlign = 'center';
+    c.fillText('機密文件・僅供內部參考・請勿外流', 800, 868);
+
+    // Glitch Red System Override Stamp right before Shatter Explosion!
+    if (showErrorStamp) {
+      c.save();
+      c.fillStyle = 'rgba(205, 36, 36, 0.94)';
+      c.translate(800, 445);
+      c.rotate(-0.07);
+      c.fillRect(-520, -68, 1040, 136);
+      c.strokeStyle = '#ffffff';
+      c.lineWidth = 4;
+      c.strokeRect(-510, -58, 1020, 116);
+      c.fillStyle = '#ffffff';
+      c.font = '700 44px "Noto Serif TC", "Microsoft JhengHei", serif';
+      c.textAlign = 'center';
+      c.fillText('錯誤：你正在用 1998 年的地圖看 2036 年', 0, 16);
+      c.restore();
+    }
+  }
+  paintBoringSlide(0, false);
+
+  // ---- B. 3D GLASS SHARD EXPLOSION ENGINE ----
+  let shatterShards = [];
+  let shatterActive = false;
+  let glitchTimer = 0; // >0 during the 260ms glitch tear right before shatter
+
+  function buildAndLaunchShatter() {
+    paintBoringSlide(1, true);
+    shatterShards = [];
+    const cols = 12, rows = 7;
+    const cw = 1600 / cols, ch = 900 / rows;
+    // Jittered grid vertices for organic glass cracks
+    const grid = [];
+    for (let r = 0; r <= rows; r++) {
+      const row = [];
+      for (let c = 0; c <= cols; c++) {
+        const jx = (c === 0 || c === cols) ? 0 : (Math.random() - 0.5) * cw * 0.52;
+        const jy = (r === 0 || r === rows) ? 0 : (Math.random() - 0.5) * ch * 0.52;
+        row.push([c * cw + jx, r * ch + jy]);
+      }
+      grid.push(row);
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const a = grid[r][c], b = grid[r][c + 1], d = grid[r + 1][c], e = grid[r + 1][c + 1];
+        const tris = [[a, b, e], [a, e, d]];
+        for (const tri of tris) {
+          const cx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3;
+          const cy = (tri[0][1] + tri[1][1] + tri[2][1]) / 3;
+          const dx = cx - 800;
+          const dy = cy - 450;
+          const dist = Math.hypot(dx, dy) + 1;
+          const blast = 1.65 - Math.min(1.1, dist / 950);
+          shatterShards.push({
+            tri, cx, cy,
+            x: 0, y: 0, z: 0,
+            vx: (dx / dist) * (320 + Math.random() * 520) * blast + (Math.random() - 0.5) * 140,
+            vy: (dy / dist) * (260 + Math.random() * 440) * blast - 180 - Math.random() * 200,
+            vz: 220 + Math.random() * 680 * blast,
+            rx: 0, ry: 0, rz: 0,
+            vrx: (Math.random() - 0.5) * 7.5,
+            vry: (Math.random() - 0.5) * 8.0,
+            vrz: (Math.random() - 0.5) * 5.0,
+            life: 1.0
+          });
+        }
+      }
+    }
+    shatterActive = true;
+    shaderState.shock = 1.0;
+
+    // Bright impact flash
+    const fl = document.getElementById('flash-overlay');
+    fl.style.transition = 'none';
+    fl.style.opacity = '0.68';
+    void fl.offsetWidth;
+    fl.style.transition = 'opacity 0.55s ease-out';
+    fl.style.opacity = '0';
+  }
+
+  function updateAndDrawShatter(dt) {
+    if (!shatterActive) return;
+    let alive = 0;
+    for (const s of shatterShards) {
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.z += s.vz * dt;
+      s.vy += 1280 * dt; // Gravity
+      s.rx += s.vrx * dt;
+      s.ry += s.vry * dt;
+      s.rz += s.vrz * dt;
+      s.life -= dt * 0.62;
+      if (s.life <= 0) continue;
+      alive++;
+
+      const fov = 950;
+      const denom = Math.max(120, fov - s.z);
+      const scale = fov / denom;
+      const sx = 800 + (s.cx + s.x - 800) * scale;
+      const sy = 450 + (s.cy + s.y - 450) * scale;
+      const flipX = Math.cos(s.ry);
+      const flipY = Math.cos(s.rx);
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, s.life * 1.4));
+      ctx.translate(sx, sy);
+      ctx.rotate(s.rz);
+      ctx.scale(scale * (0.25 + 0.75 * Math.abs(flipX)), scale * (0.25 + 0.75 * Math.abs(flipY)));
+
+      ctx.beginPath();
+      ctx.moveTo(s.tri[0][0] - s.cx, s.tri[0][1] - s.cy);
+      ctx.lineTo(s.tri[1][0] - s.cx, s.tri[1][1] - s.cy);
+      ctx.lineTo(s.tri[2][0] - s.cx, s.tri[2][1] - s.cy);
+      ctx.closePath();
+      ctx.clip();
+
+      // Blit the exact pixel slice of the dead boring PPT!
+      ctx.drawImage(boringCanvas, -s.cx, -s.cy);
+
+      // Specular glass edge glint
+      const glint = Math.max(0, Math.sin(s.rx + s.ry)) * 0.45;
+      ctx.fillStyle = `rgba(255, 240, 200, ${glint})`;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250, 224, 168, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (alive === 0) shatterActive = false;
+  }
+
+  // ---- 3D CAMERA PROJECTION HELPER ----
+  function proj3D(x, y, z, cam) {
+    // Rotate around Y (yaw), then X (pitch)
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp + cam.dist;
+    if (z2 < 20) return null;
+    const f = cam.fov / z2;
+    return [cam.ox + x1 * f, cam.oy + y2 * f, f, z2];
+  }
+
+  // ---- SCENE 02 FX: 3D Yangmingshan Terrain Flythrough ----
+  const s2Particles = Array.from({ length: 90 }, () => ({
+    x: (Math.random() - 0.5) * 1800,
+    y: -120 - Math.random() * 420,
+    z: (Math.random() - 0.5) * 1400,
+    r: 1.4 + Math.random() * 2.8,
+    sp: 120 + Math.random() * 140
+  }));
+
+  function drawScene02(t) {
+    const cam = {
+      ox: 800, oy: 495, fov: 840, dist: 760,
+      yaw: (mouse.sx - 0.5) * 0.34,
+      pitch: 0.34 + (mouse.sy - 0.5) * 0.14
+    };
+    const rows = 26, cols = 42;
+    const speed = t * 140;
+
+    // 3D Flying Topographic Mesh of Yangmingshan -> Tianmu
+    for (let r = rows - 1; r >= 0; r--) {
+      const zWorld = -620 + r * 54;
+      const zSample = zWorld - speed;
+      ctx.beginPath();
+      let started = false;
+      for (let c = 0; c <= cols; c++) {
+        const xn = c / cols;
+        const xWorld = (xn - 0.5) * 1950;
+        const peakR = Math.exp(-Math.pow((xn - 0.78) / 0.24, 2)) * 270;
+        const peakL = Math.exp(-Math.pow((xn - 0.24) / 0.26, 2)) * 145;
+        const undul = Math.sin(xWorld * 0.0045 + zSample * 0.004) * 42
+                    + Math.cos(xWorld * 0.009 - zSample * 0.006) * 18;
+        const yWorld = 240 - peakR - peakL - undul;
+        const p = proj3D(xWorld, yWorld, zWorld, cam);
+        if (!p) continue;
+        if (!started) { ctx.moveTo(p[0], p[1]); started = true; }
+        else ctx.lineTo(p[0], p[1]);
+      }
+      const depthAlpha = 1 - Math.abs(r / rows - 0.45) * 1.4;
+      const isGold = r % 4 === 0;
+      ctx.strokeStyle = isGold
+        ? `rgba(230, 184, 106, ${Math.max(0.05, depthAlpha * 0.52)})`
+        : `rgba(115, 199, 168, ${Math.max(0.04, depthAlpha * 0.30)})`;
+      ctx.lineWidth = isGold ? 1.7 : 1.05;
+      ctx.stroke();
+    }
+
+    // Floating Golden Koelreuteria light motes flying past camera
+    for (const pt of s2Particles) {
+      let z = ((pt.z + t * pt.sp + 700) % 1400) - 700;
+      const p = proj3D(pt.x, pt.y + Math.sin(t + pt.x) * 14, z, cam);
+      if (!p) continue;
+      const rad = Math.max(0.8, pt.r * p[2] * 1.1);
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], rad, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(250, 224, 168, ${Math.min(0.85, p[2] * 0.55)})`;
+      ctx.fill();
+    }
+  }
+
+  // ---- SCENE 03 FX: 3D North Taipei Chaos vs Emerald Huangxi Forcefield ----
+  const s3Chaos = Array.from({ length: 115 }, () => ({
+    x: -440 + Math.random() * 380,
+    y: 40 + Math.random() * 140,
+    z: -320 + Math.random() * 540,
+    vx: 60 + Math.random() * 105,
+    vz: (Math.random() - 0.5) * 85
+  }));
+  const s3Towers = Array.from({ length: 28 }, () => ({
+    x: -460 + Math.random() * 380,
+    z: -300 + Math.random() * 520,
+    h: 85 + Math.random() * 185
+  }));
+  const s3Villas = Array.from({ length: 16 }, (_, i) => ({
+    x: 115 + (i % 4) * 98 + (Math.random() - 0.5) * 26,
+    z: -240 + Math.floor(i / 4) * 140 + (Math.random() - 0.5) * 32,
+    h: 26 + Math.random() * 22
+  }));
+
+  function drawScene03(t, dt) {
+    const cam = {
+      ox: 1095, oy: 472, fov: 840, dist: 1080,
+      yaw: -0.24 + (mouse.sx - 0.5) * 0.28,
+      pitch: 0.44 + (mouse.sy - 0.5) * 0.12
+    };
+
+    // Subtle ground grid scoped cleanly to the right-center 3D arena
+    ctx.strokeStyle = 'rgba(245, 241, 232, 0.045)';
+    ctx.lineWidth = 1;
+    for (let g = -480; g <= 480; g += 120) {
+      const a = proj3D(g, 190, -340, cam), b = proj3D(g, 190, 260, cam);
+      if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    }
+    for (let z = -340; z <= 260; z += 120) {
+      const c = proj3D(-480, 190, z, cam), d = proj3D(480, 190, z, cam);
+      if (c && d) { ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke(); }
+    }
+
+    // Left: Pulsing Crimson High-Density MRT Towers
+    for (const tw of s3Towers) {
+      const b = proj3D(tw.x, 190, tw.z, cam);
+      const top = proj3D(tw.x, 190 - tw.h, tw.z, cam);
+      if (!b || !top) continue;
+      const w = 15 * b[2];
+      ctx.fillStyle = 'rgba(232, 99, 74, 0.16)';
+      ctx.strokeStyle = 'rgba(232, 99, 74, 0.52)';
+      ctx.lineWidth = 1.1;
+      ctx.fillRect(top[0] - w / 2, top[1], w, b[1] - top[1]);
+      ctx.strokeRect(top[0] - w / 2, top[1], w, b[1] - top[1]);
+    }
+
+    // Chaos particles bouncing off Emerald Huangxi Forcefield at x = -20
+    for (const p of s3Chaos) {
+      p.x += p.vx * dt;
+      p.z += p.vz * dt;
+      if (p.x > -35) { p.x = -35; p.vx = -Math.abs(p.vx); }
+      if (p.x < -460) p.vx = Math.abs(p.vx);
+      if (p.z < -310 || p.z > 240) p.vz *= -1;
+      const sp = proj3D(p.x, p.y, p.z, cam);
+      if (!sp) continue;
+      ctx.beginPath();
+      ctx.arc(sp[0], sp[1], 3.1 * sp[2], 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 118, 88, 0.72)';
+      ctx.fill();
+    }
+
+    // Towering Translucent Emerald Forcefield Wall (Huangxi + Zhishanyan Barrier)
+    const wallPts = [];
+    for (let z = -340; z <= 260; z += 40) {
+      const x = -15 + Math.sin(z * 0.009) * 32;
+      wallPts.push([x, z]);
+    }
+    for (let i = 0; i < wallPts.length - 1; i++) {
+      const [x1, z1] = wallPts[i], [x2, z2] = wallPts[i + 1];
+      const b1 = proj3D(x1, 190, z1, cam), t1 = proj3D(x1, -55, z1, cam);
+      const b2 = proj3D(x2, 190, z2, cam), t2 = proj3D(x2, -55, z2, cam);
+      if (!b1 || !t1 || !b2 || !t2) continue;
+      const g = ctx.createLinearGradient(0, t1[1], 0, b1[1]);
+      g.addColorStop(0, 'rgba(115, 224, 184, 0.02)');
+      g.addColorStop(0.55, 'rgba(115, 224, 184, 0.24)');
+      g.addColorStop(1, 'rgba(115, 224, 184, 0.52)');
+      ctx.beginPath();
+      ctx.moveTo(b1[0], b1[1]); ctx.lineTo(t1[0], t1[1]);
+      ctx.lineTo(t2[0], t2[1]); ctx.lineTo(b2[0], b2[1]);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+
+    // Right: Serene Golden Low-Rise Tianmu Residences & Tree Canopies
+    for (const v of s3Villas) {
+      const b = proj3D(v.x, 190, v.z, cam);
+      const top = proj3D(v.x, 190 - v.h, v.z, cam);
+      if (!b || !top) continue;
+      const w = 34 * b[2];
+      ctx.beginPath();
+      ctx.arc(b[0], b[1] - 8 * b[2], 30 * b[2], 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(115, 199, 168, 0.14)';
+      ctx.fill();
+      ctx.fillStyle = 'rgba(230, 184, 106, 0.24)';
+      ctx.strokeStyle = 'rgba(250, 224, 168, 0.72)';
+      ctx.lineWidth = 1.3;
+      ctx.fillRect(top[0] - w / 2, top[1], w, b[1] - top[1]);
+      ctx.strokeRect(top[0] - w / 2, top[1], w, b[1] - top[1]);
+    }
+
+    // Smooth Golden L4 Autonomous Laser Arcs from Tianmu -> Beishike Hub (-160, -290)
+    const hub = proj3D(-160, 175, -290, cam);
+    if (hub) {
+      ctx.beginPath();
+      ctx.arc(hub[0], hub[1], 14 + Math.sin(t * 3) * 4, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(250, 224, 168, 0.8)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      [0, 5, 10, 14].forEach((vi, idx) => {
+        const v = s3Villas[vi];
+        ctx.beginPath();
+        let prev = null;
+        for (let k = 0; k <= 24; k++) {
+          const u = k / 24;
+          const x = v.x + (-160 - v.x) * u;
+          const z = v.z + (-290 - v.z) * u;
+          const y = 175 - Math.sin(u * Math.PI) * (95 + idx * 16);
+          const sp = proj3D(x, y, z, cam);
+          if (!sp) continue;
+          if (!prev) ctx.moveTo(sp[0], sp[1]); else ctx.lineTo(sp[0], sp[1]);
+          prev = sp;
+        }
+        ctx.strokeStyle = 'rgba(250, 224, 168, 0.36)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        const u = (t * 0.28 + idx * 0.27) % 1;
+        const px = v.x + (-160 - v.x) * u;
+        const pz = v.z + (-290 - v.z) * u;
+        const py = 175 - Math.sin(u * Math.PI) * (95 + idx * 16);
+        const orb = proj3D(px, py, pz, cam);
+        if (orb) {
+          ctx.beginPath();
+          ctx.arc(orb[0], orb[1], 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff7df';
+          ctx.fill();
+        }
+      });
+
+      ctx.font = '600 14px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fae0a8';
+      ctx.fillText('北士科自駕接駁節點', hub[0], hub[1] - 24);
+    }
+
+    const moatLbl = proj3D(-10, -78, 80, cam);
+    if (moatLbl) {
+      ctx.fillStyle = '#92f0cf';
+      ctx.font = '600 15px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('磺溪 × 芝山岩 靜音結界', moatLbl[0], moatLbl[1]);
+    }
+
+    // Soft left-side atmospheric vignette keeping left typography razor crisp
+    const mask = ctx.createLinearGradient(0, 0, 740, 0);
+    mask.addColorStop(0, 'rgba(6, 10, 9, 0.86)');
+    mask.addColorStop(0.75, 'rgba(6, 10, 9, 0.42)');
+    mask.addColorStop(1, 'rgba(6, 10, 9, 0)');
+    ctx.fillStyle = mask;
+    ctx.fillRect(0, 0, 740, 900);
+  }
+
+  // ---- SCENE 04 FX: 42°C Thermal Lava vs Yangmingshan Cool Wind Fluid ----
+  const s4Wind = Array.from({ length: 160 }, () => ({
+    x: 500 + Math.random() * 1150,
+    y: 160 + Math.random() * 580,
+    vx: -260 - Math.random() * 240,
+    len: 32 + Math.random() * 68,
+    phase: Math.random() * 6.28
+  }));
+  const s4Sparks = Array.from({ length: 75 }, () => ({
+    x: 40 + Math.random() * 720,
+    y: 260 + Math.random() * 560,
+    vy: -45 - Math.random() * 90,
+    r: 1.5 + Math.random() * 3
+  }));
+
+  function drawScene04(t, dt) {
+    const frontX = 770 + (mouse.sx - 0.5) * 420;
+
+    // Left dark concrete Taipei Basin high-rise silhouettes rising into 42C heat
+    ctx.fillStyle = 'rgba(18, 6, 5, 0.55)';
+    for (let i = 0; i < 16; i++) {
+      const bx = 24 + i * 44;
+      const bh = 140 + ((i * 67) % 190);
+      ctx.fillRect(bx, 900 - bh, 32, bh);
+    }
+
+    // Rising Basin Heat Embers
+    for (const sp of s4Sparks) {
+      sp.y += sp.vy * dt;
+      sp.x += Math.sin(t * 3 + sp.y * 0.02) * 18 * dt;
+      if (sp.y < 180 || sp.x > frontX - 20) {
+        sp.y = 840;
+        sp.x = 40 + Math.random() * Math.max(120, frontX - 90);
+      }
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 148, 92, 0.58)';
+      ctx.fill();
+    }
+
+    // Right Yangmingshan Foothill Silhouette & Tianmu Slope
+    ctx.beginPath();
+    ctx.moveTo(640, 900);
+    ctx.quadraticCurveTo(960, 740, 1280, 520);
+    ctx.quadraticCurveTo(1450, 390, 1600, 310);
+    ctx.lineTo(1600, 900);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(7, 22, 18, 0.65)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(132, 223, 192, 0.48)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Sweeping Emerald Katabatic Mountain Wind Streamlines pushed dynamically by mouse!
+    for (const w of s4Wind) {
+      w.x += w.vx * dt;
+      const slopeY = Math.sin(w.x * 0.004 + t * 2 + w.phase) * 28;
+      w.y += (slopeY * 0.5 + 32) * dt;
+      if (w.x < frontX - 60 || w.y > 820) {
+        w.x = 1620 + Math.random() * 140;
+        w.y = 140 + Math.random() * 520;
+      }
+      const distToFront = Math.max(0, (w.x - (frontX - 60)) / 900);
+      const alpha = Math.min(0.75, Math.sin(Math.min(1, distToFront) * Math.PI) * 0.85 + 0.15);
+      const g = ctx.createLinearGradient(w.x, w.y, w.x + w.len, w.y - 14);
+      g.addColorStop(0, `rgba(148, 245, 212, ${alpha})`);
+      g.addColorStop(1, 'rgba(148, 245, 212, 0)');
+      ctx.beginPath();
+      ctx.moveTo(w.x, w.y);
+      ctx.quadraticCurveTo(w.x + w.len * 0.5, w.y - 10, w.x + w.len, w.y - 16);
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+  }
+
+  // ---- SCENE 05 FX: 3D Beishike -> Tianmu Compute Star-River ----
+  const s5Stars = Array.from({ length: 240 }, () => ({
+    u: Math.random(),
+    sp: 0.12 + Math.random() * 0.18,
+    spreadY: (Math.random() - 0.5) * 140,
+    spreadZ: (Math.random() - 0.5) * 240,
+    r: 1.4 + Math.random() * 2.6,
+    gold: Math.random() > 0.3
+  }));
+
+  function drawScene05(t, dt) {
+    const cam = {
+      ox: 910, oy: 530, fov: 880, dist: 940,
+      yaw: (mouse.sx - 0.5) * 0.36,
+      pitch: 0.26 + (mouse.sy - 0.5) * 0.15
+    };
+
+    // Left Rotating 3D Geometric Beishike Compute Core (-410, 155, 70)
+    const coreX = -410, coreY = 155, coreZ = 70;
+    const spin = t * 0.7;
+    const verts = [];
+    for (let sx of [-60, 60]) for (let sy of [-60, 60]) for (let sz of [-60, 60]) {
+      const rx = sx * Math.cos(spin) - sz * Math.sin(spin);
+      const rz = sx * Math.sin(spin) + sz * Math.cos(spin);
+      verts.push(proj3D(coreX + rx, coreY + sy, coreZ + rz, cam));
+    }
+    const edges = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+    ctx.strokeStyle = 'rgba(132, 223, 192, 0.72)';
+    ctx.lineWidth = 1.6;
+    for (const [a, b] of edges) {
+      if (verts[a] && verts[b]) {
+        ctx.beginPath(); ctx.moveTo(verts[a][0], verts[a][1]); ctx.lineTo(verts[b][0], verts[b][1]); ctx.stroke();
+      }
+    }
+
+    // Right Tianmu Foothills Constellation Rings (330, 15, -55)
+    const tx = 330, ty = 15, tz = -55;
+    for (let ring = 1; ring <= 4; ring++) {
+      ctx.beginPath();
+      for (let k = 0; k <= 48; k++) {
+        const a = (k / 48) * Math.PI * 2;
+        const r = ring * 64;
+        const p = proj3D(tx + Math.cos(a) * r, ty + Math.sin(a * 2 + t) * 8, tz + Math.sin(a) * r, cam);
+        if (!p) continue;
+        if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.strokeStyle = `rgba(230, 184, 106, ${0.42 - ring * 0.075})`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
+
+    // 240 Luminous Capital & Talent Particles arching cleanly BELOW top-left copy
+    for (const st of s5Stars) {
+      st.u = (st.u + st.sp * dt) % 1;
+      const u = st.u;
+      const x = coreX + (tx - coreX) * u;
+      const arc = Math.sin(u * Math.PI);
+      const y = coreY + (ty - coreY) * u - arc * 125 + st.spreadY * 0.65 * arc;
+      const z = coreZ + (tz - coreZ) * u + st.spreadZ * arc;
+      const p = proj3D(x, y, z, cam);
+      if (!p) continue;
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], st.r * p[2] * 1.15, 0, Math.PI * 2);
+      ctx.fillStyle = st.gold
+        ? `rgba(250, 220, 148, ${0.28 + arc * 0.65})`
+        : `rgba(132, 230, 200, ${0.25 + arc * 0.6})`;
+      ctx.fill();
+    }
+
+    // Spatial Labels
+    const lp = proj3D(coreX, coreY + 108, coreZ, cam);
+    if (lp) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#92ebd0';
+      ctx.font = '700 18px "Noto Serif TC", serif';
+      ctx.fillText('北士科 · 算力與生醫引擎', lp[0], lp[1]);
+    }
+    const rp = proj3D(tx, ty - 10, tz, cam);
+    if (rp) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fae0a8';
+      ctx.font = '700 22px "Noto Serif TC", serif';
+      ctx.fillText('天母山麓 · 國際家族棲地', rp[0], rp[1]);
+    }
+    // 4 Orbiting Tianmu Beacons (cleanly clear of star-river arc)
+    const beacons = [
+      [tx - 40, ty - 165, tz - 120, '美國・歐洲・日僑學校'],
+      [tx + 205, ty - 65, tz - 80, '中山北七段山麓'],
+      [tx + 180, ty + 110, tz + 120, '忠誠路樹海大道'],
+      [tx - 60, ty + 165, tz + 150, '榮總・振興醫療帶']
+    ];
+    for (const [bx, by, bz, name] of beacons) {
+      const bp = proj3D(bx, by, bz, cam);
+      if (!bp) continue;
+      ctx.beginPath();
+      ctx.arc(bp[0], bp[1], 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fae0a8';
+      ctx.fill();
+      ctx.fillStyle = 'rgba(245, 241, 232, 0.88)';
+      ctx.font = '500 13.5px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(name, bp[0], bp[1] - 12);
+    }
+  }
+
+  // ---- SCENE 06 FX: 3D DOMINO COLLAPSE OF MATCHBOX HIGH-RISES ----
+  let dominoes = [];
+  let dominoDust = [];
+  let dominoClock = 0;
+
+  function resetDominoes() {
+    dominoClock = 0;
+    dominoDust = [];
+    dominoes = Array.from({ length: 9 }, (_, i) => ({
+      x: -540 + i * 96,
+      angle: 0,
+      vel: 0,
+      triggered: false,
+      thudPlayed: false,
+      h: 260 + (i % 3) * 28
+    }));
+  }
+  resetDominoes();
+
+  function drawScene06(t, dt) {
+    dominoClock += dt;
+    const cam = {
+      ox: 830, oy: 478, fov: 880, dist: 1060,
+      yaw: -0.20 + (mouse.sx - 0.5) * 0.24,
+      pitch: 0.20 + (mouse.sy - 0.5) * 0.08
+    };
+
+    // Physics chain reaction starting at t = 0.55s
+    if (dominoClock > 0.55 && !dominoes[0].triggered) {
+      dominoes[0].triggered = true;
+      dominoes[0].vel = 1.45;
+    }
+
+    for (let i = 0; i < dominoes.length; i++) {
+      const d = dominoes[i];
+      if (d.triggered && d.angle < 1.38) {
+        d.vel += (6.2 * Math.sin(d.angle + 0.18)) * dt;
+        d.angle = Math.min(1.38, d.angle + d.vel * dt);
+        if (d.angle > 0.36 && i + 1 < dominoes.length && !dominoes[i + 1].triggered) {
+          dominoes[i + 1].triggered = true;
+          dominoes[i + 1].vel = Math.max(1.6, d.vel * 0.92);
+          if (!d.thudPlayed) {
+            d.thudPlayed = true;
+            sfx.playDominoThud(i);
+            for (let k = 0; k < 10; k++) {
+              dominoDust.push({
+                x: d.x + 48, y: 175, z: (Math.random() - 0.5) * 80,
+                vx: (Math.random() - 0.5) * 140, vy: -60 - Math.random() * 140, life: 1
+              });
+            }
+          }
+        }
+        if (d.angle >= 1.37 && !d.thudPlayed) {
+          d.thudPlayed = true;
+          sfx.playDominoThud(i);
+        }
+      }
+    }
+
+    // Ground horizon grid
+    ctx.strokeStyle = 'rgba(245, 241, 232, 0.06)';
+    ctx.lineWidth = 1;
+    for (let z = -300; z <= 300; z += 100) {
+      const a = proj3D(-720, 180, z, cam), b = proj3D(720, 180, z, cam);
+      if (a && b) { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+    }
+
+    // Draw the 9 Falling Cramped Gray Matchbox High-Rises
+    for (let i = 0; i < dominoes.length; i++) {
+      const d = dominoes[i];
+      const sinA = Math.sin(d.angle), cosA = Math.cos(d.angle);
+      const thick = 34, depth = 74;
+      const pts = [
+        [d.x, 180, -depth], [d.x + thick, 180, -depth],
+        [d.x + thick + d.h * sinA, 180 - d.h * cosA, -depth],
+        [d.x + d.h * sinA, 180 - d.h * cosA, -depth],
+        [d.x, 180, depth], [d.x + thick, 180, depth],
+        [d.x + thick + d.h * sinA, 180 - d.h * cosA, depth],
+        [d.x + d.h * sinA, 180 - d.h * cosA, depth]
+      ].map(([x, y, z]) => proj3D(x, y, z, cam));
+
+      if (pts.some(p => !p)) continue;
+      // Front face
+      ctx.beginPath();
+      ctx.moveTo(pts[4][0], pts[4][1]); ctx.lineTo(pts[5][0], pts[5][1]);
+      ctx.lineTo(pts[6][0], pts[6][1]); ctx.lineTo(pts[7][0], pts[7][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(84, 88, 92, 0.58)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(218, 128, 108, 0.5)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      // Top/side face
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[3][0], pts[3][1]);
+      ctx.lineTo(pts[7][0], pts[7][1]); ctx.lineTo(pts[4][0], pts[4][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(54, 58, 62, 0.65)';
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Impact Dust Particles
+    for (const p of dominoDust) {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt * 1.1;
+      if (p.life <= 0) continue;
+      const sp = proj3D(p.x, p.y, p.z, cam);
+      if (!sp) continue;
+      ctx.beginPath();
+      ctx.arc(sp[0], sp[1], 3.5 * p.life, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(235, 198, 146, ${p.life * 0.55})`;
+      ctx.fill();
+    }
+
+    // Right: Standing Unshaken Golden Low-Rise Tianmu Wide-Land Residence!
+    const rise = Math.min(1, Math.max(0, (dominoClock - 1.2) * 0.9));
+    const bx0 = 365, bx1 = 625, bh = 128 * (0.65 + 0.35 * rise);
+    const slab = [
+      [bx0, 180, -135], [bx1, 180, -135], [bx1, 180 - bh, -135], [bx0, 180 - bh, -135],
+      [bx0, 180, 135], [bx1, 180, 135], [bx1, 180 - bh, 135], [bx0, 180 - bh, 135]
+    ].map(([x, y, z]) => proj3D(x, y, z, cam));
+
+    if (slab.every(Boolean)) {
+      // Golden Land-Share Footprint Glow underneath
+      ctx.beginPath();
+      ctx.moveTo(slab[0][0], slab[0][1]); ctx.lineTo(slab[1][0], slab[1][1]);
+      ctx.lineTo(slab[5][0], slab[5][1]); ctx.lineTo(slab[4][0], slab[4][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(115, 224, 184, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = '#84dfc0';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Luminous Architectural Glass Volume
+      ctx.beginPath();
+      ctx.moveTo(slab[4][0], slab[4][1]); ctx.lineTo(slab[5][0], slab[5][1]);
+      ctx.lineTo(slab[6][0], slab[6][1]); ctx.lineTo(slab[7][0], slab[7][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(230, 184, 106, 0.25)';
+      ctx.fill();
+      ctx.strokeStyle = '#fae0a8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(slab[3][0], slab[3][1]); ctx.lineTo(slab[2][0], slab[2][1]);
+      ctx.lineTo(slab[6][0], slab[6][1]); ctx.lineTo(slab[7][0], slab[7][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(250, 224, 168, 0.16)';
+      ctx.fill();
+      ctx.stroke();
+
+      const lbl = proj3D(495, 180 - bh - 76, 0, cam);
+      if (lbl) {
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fae0a8';
+        ctx.font = '700 18px "Noto Serif TC", serif';
+        ctx.fillText('天母大基地老名宅（巋然不動）', lbl[0], lbl[1]);
+        ctx.fillStyle = '#92f0cf';
+        ctx.font = '500 13.5px "Noto Sans TC", sans-serif';
+        ctx.fillText('公設 14% · 3.2 倍土地持分', lbl[0], lbl[1] + 22);
+      }
+    }
+  }
+
+  // ---- SCENE 07 FX: INTERACTIVE 3D EXPLODED ARCHITECTURAL HOLOGRAM ----
+  let holoTargetExplode = 1.0;
+  let holoExplode = 1.0;
+
+  function drawScene07(t, dt) {
+    holoExplode += (holoTargetExplode - holoExplode) * Math.min(1, dt * 5.5);
+    const cam = {
+      ox: 1035, oy: 475, fov: 920, dist: 900,
+      yaw: -0.58 + (mouse.sx - 0.5) * 0.95,
+      pitch: 0.34 + (mouse.sy - 0.5) * 0.32
+    };
+
+    const strata = [
+      { yBase: 145, sep: 145, h: 16, col: 'rgba(115,199,168,0.22)', stroke: '#73c7a8', title: '05 · 高土地持分 RC 結構基座', sub: '永遠無法後天補買的真實資產' },
+      { yBase: 118, sep: 62, h: 22, col: 'rgba(230,184,106,0.16)', stroke: '#e6b86a', title: '04 · 全平無障礙寬廊地坪', sub: '家庭人形機器人巡航與照護動線' },
+      { yBase: 68, sep: -24, h: 52, col: 'rgba(130,220,210,0.14)', stroke: '#8ef0e0', title: '03 · 深氧山景工作艙 × 地端 AI 櫃', sub: '一人公司總部與私密算力核心' },
+      { yBase: 20, sep: -112, h: 24, col: 'rgba(250,224,168,0.14)', stroke: '#fae0a8', title: '02 · 三層氣密微氣候節能皮層', sub: '隔絕 42°C 熱浪與 PM2.5 換氣' },
+      { yBase: -12, sep: -195, h: 14, col: 'rgba(230,184,106,0.28)', stroke: '#ffd685', title: '01 · 屋頂光儲微電網矩陣', sub: '固態儲能 72 小時能源完全自主' }
+    ];
+
+    const W = 165, D = 135;
+    strata.forEach((st, idx) => {
+      const y = st.yBase + (st.sep - st.yBase) * holoExplode + Math.sin(t * 1.4 + idx) * 3;
+      const box = [
+        [-W, y, -D], [W, y, -D], [W, y, D], [-W, y, D],
+        [-W, y - st.h, -D], [W, y - st.h, -D], [W, y - st.h, D], [-W, y - st.h, D]
+      ].map(([x, yy, z]) => proj3D(x, yy, z, cam));
+      if (box.some(p => !p)) return;
+
+      // Top face
+      ctx.beginPath();
+      ctx.moveTo(box[4][0], box[4][1]); ctx.lineTo(box[5][0], box[5][1]);
+      ctx.lineTo(box[6][0], box[6][1]); ctx.lineTo(box[7][0], box[7][1]);
+      ctx.closePath();
+      ctx.fillStyle = st.col; ctx.fill();
+      ctx.strokeStyle = st.stroke; ctx.lineWidth = 1.5; ctx.stroke();
+
+      // Front edges
+      const frontPairs = [[0,4],[1,5],[2,6],[3,7],[2,3],[1,2]];
+      for (const [a, b] of frontPairs) {
+        ctx.beginPath(); ctx.moveTo(box[a][0], box[a][1]); ctx.lineTo(box[b][0], box[b][1]); ctx.stroke();
+      }
+
+      // Layer 04: Patrol Robot glowing beacon moving along corridor
+      if (idx === 1) {
+        const rx = Math.sin(t * 1.2) * 115;
+        const rp = proj3D(rx, y - st.h - 14, 30, cam);
+        if (rp) {
+          ctx.beginPath();
+          ctx.arc(rp[0], rp[1], 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff8df';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(rp[0], rp[1], 16 + Math.sin(t * 4) * 3, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(250, 224, 168, 0.72)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+      }
+
+      // Clean Horizontal Architectural Callout aligned neatly on right side (x = 1315)
+      if (holoExplode > 0.35) {
+        const anchor = proj3D(W, y - st.h * 0.5, 0, cam);
+        if (anchor) {
+          const ly = 152 + (4 - idx) * 144;
+          const lx = 1288;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (holoExplode - 0.35) * 1.6);
+          ctx.beginPath();
+          ctx.moveTo(anchor[0], anchor[1]);
+          ctx.lineTo(lx - 18, ly);
+          ctx.lineTo(lx, ly);
+          ctx.strokeStyle = 'rgba(230, 184, 106, 0.55)';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(anchor[0], anchor[1], 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = st.stroke;
+          ctx.fill();
+
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#f5f1e8';
+          ctx.font = '600 15px "Noto Sans TC", sans-serif';
+          ctx.fillText(st.title, lx + 10, ly - 2);
+          ctx.fillStyle = 'rgba(245, 241, 232, 0.68)';
+          ctx.font = '400 12.5px "Noto Sans TC", sans-serif';
+          ctx.fillText(st.sub, lx + 10, ly + 18);
+          ctx.restore();
+        }
+      }
+    });
+  }
+
+  // ---- SCENE 08 FX: 3D Living Heartbeat -> Mountain Bio-Landscape ----
+  function drawScene08(t) {
+    const cam = {
+      ox: 800, oy: 565, fov: 880, dist: 860,
+      yaw: (mouse.sx - 0.5) * 0.32,
+      pitch: 0.38 + (mouse.sy - 0.5) * 0.12
+    };
+
+    // Concentric 3D Rippling Longevity Vitality Rings
+    for (let r = 1; r <= 5; r++) {
+      const rad = r * 125 + ((t * 42) % 125);
+      const fade = Math.max(0, 1 - rad / 760);
+      ctx.beginPath();
+      for (let k = 0; k <= 72; k++) {
+        const a = (k / 72) * Math.PI * 2;
+        const x = Math.cos(a) * rad;
+        const z = Math.sin(a) * rad;
+        const pulse = Math.exp(-Math.pow((rad - 240) / 140, 2)) * 26 * Math.sin(t * 2.5 - rad * 0.02);
+        const p = proj3D(x, 120 - pulse, z, cam);
+        if (!p) continue;
+        if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.strokeStyle = `rgba(132, 223, 192, ${fade * 0.55})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // 3D Luminous ECG Pulse Ribbon morphing into Mountain Ridge across horizon
+    for (let layer = -2; layer <= 2; layer++) {
+      ctx.beginPath();
+      let ok = false;
+      for (let x = -780; x <= 780; x += 18) {
+        const phase = ((x - t * 220) % 420 + 420) % 420;
+        let beat = 0;
+        if (phase > 160 && phase < 260) {
+          const u = (phase - 160) / 100;
+          beat = Math.sin(u * Math.PI) * Math.exp(-Math.pow((u - 0.5) * 4.5, 2)) * 135;
+        }
+        const mtn = Math.exp(-Math.pow((x - 140) / 360, 2)) * 95;
+        const z = layer * 110;
+        const y = 110 - beat * (1 - Math.abs(layer) * 0.22) - mtn * (layer < 0 ? 1.2 : 0.4);
+        const p = proj3D(x, y, z, cam);
+        if (!p) continue;
+        if (!ok) { ctx.moveTo(p[0], p[1]); ok = true; } else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.strokeStyle = layer === 0 ? 'rgba(250, 224, 168, 0.92)' : `rgba(132, 223, 192, ${0.42 - Math.abs(layer) * 0.1})`;
+      ctx.lineWidth = layer === 0 ? 2.6 : 1.3;
+      ctx.stroke();
+    }
+
+    // 4 Floating Altitude Beacons cleanly spaced across 3D horizon
+    const pts = [
+      [-430, 80, 120, '3 分鐘', '磺溪無障礙綠道', '#84dfc0'],
+      [-150, 35, -140, '6 分鐘', '振興預防醫學中心', '#fae0a8'],
+      [185, 20, -180, '8 分鐘', '台北榮總精準醫療', '#fae0a8'],
+      [485, 45, 90, '12 分鐘', '陽明山森林負離子', '#84dfc0']
+    ];
+    for (const [x, y, z, tm, nm, col] of pts) {
+      const base = proj3D(x, 120, z, cam);
+      const top = proj3D(x, y - 95, z, cam);
+      if (!base || !top) continue;
+      ctx.beginPath();
+      ctx.moveTo(base[0], base[1]); ctx.lineTo(top[0], top[1]);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(top[0], top[1], 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+
+      rrect(ctx, top[0] - 88, top[1] - 58, 176, 48, 10);
+      ctx.fillStyle = 'rgba(9, 16, 15, 0.84)';
+      ctx.fill();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = col;
+      ctx.font = '600 12px "Cascadia Mono", "Noto Sans TC", sans-serif';
+      ctx.fillText(tm, top[0], top[1] - 38);
+      ctx.fillStyle = '#f5f1e8';
+      ctx.font = '600 14.5px "Noto Serif TC", serif';
+      ctx.fillText(nm, top[0], top[1] - 18);
+    }
+  }
+
+  // ---- SCENE 09 FX: 3D Parallax Twilight Koelreuteria Blossoms & Alley ----
+  const s9Petals = Array.from({ length: 160 }, () => ({
+    x: Math.random() * 1600,
+    y: Math.random() * 900,
+    z: 0.4 + Math.random() * 1.4,
+    vx: -40 - Math.random() * 55,
+    vy: 34 + Math.random() * 62,
+    rot: Math.random() * 6.28
+  }));
+
+  function drawScene09(t, dt) {
+    const px = (mouse.sx - 0.5) * 45;
+    const py = (mouse.sy - 0.5) * 20;
+
+    // Mid-Background Dissolving Monolithic Department Store Ghost Wireframe (clear of left HTML copy!)
+    ctx.save();
+    ctx.translate(px * 0.3, py * 0.2);
+    const fade = 0.24 + 0.08 * Math.sin(t * 1.5);
+    ctx.strokeStyle = `rgba(170, 188, 212, ${fade})`;
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(775, 165, 220, 235);
+    for (let y = 205; y < 385; y += 36) {
+      ctx.beginPath(); ctx.moveTo(790, y); ctx.lineTo(980, y); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(196, 210, 230, 0.56)';
+    ctx.font = '500 13px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('巨型封閉百貨（逐步消融）', 885, 150);
+    ctx.restore();
+
+    // Mid-Right Warm Glowing Tianmu Low-Rise Curated Alley Architecture
+    ctx.save();
+    ctx.translate(px * 0.7, py * 0.45);
+    const houses = [
+      { x: 660, y: 440, w: 230, h: 270, lbl: '樹下酸種麵包坊' },
+      { x: 912, y: 396, w: 264, h: 314, lbl: '獨立藝廊・黑膠沙龍' },
+      { x: 1198, y: 452, w: 242, h: 258, lbl: '靜巷預約制私廚' }
+    ];
+    for (const h of houses) {
+      const halo = ctx.createRadialGradient(h.x + h.w / 2, h.y + h.h * 0.6, 15, h.x + h.w / 2, h.y + h.h * 0.6, 230);
+      halo.addColorStop(0, 'rgba(248, 192, 98, 0.30)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(h.x - 120, h.y - 80, h.w + 240, h.h + 200);
+
+      rrect(ctx, h.x, h.y, h.w, h.h, 8);
+      ctx.fillStyle = 'rgba(22, 17, 15, 0.88)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(230, 184, 106, 0.46)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      // Warm amber illuminated boutique windows
+      const flick = 0.92 + 0.08 * Math.sin(t * 2.2 + h.x);
+      const wg = ctx.createLinearGradient(0, h.y + 52, 0, h.y + h.h - 20);
+      wg.addColorStop(0, `rgba(255, 210, 125, ${0.65 * flick})`);
+      wg.addColorStop(1, `rgba(218, 128, 56, ${0.28 * flick})`);
+      ctx.fillStyle = wg;
+      rrect(ctx, h.x + 24, h.y + 56, h.w - 48, h.h - 78, 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#fae0a8';
+      ctx.font = '600 15px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(h.lbl, h.x + h.w / 2, h.y + 36);
+    }
+
+    // Expanding Jazz / Salon Acoustic Rings along paving
+    for (let k = 0; k < 4; k++) {
+      const p = (t * 0.32 + k / 4) % 1;
+      ctx.beginPath();
+      ctx.ellipse(1044, 728, 36 + p * 310, 10 + p * 68, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(250, 224, 168, ${(1 - p) * 0.42})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Foreground Swaying Koelreuteria Canopy Silhouettes
+    const sw = Math.sin(t * 0.9) * 14;
+    ctx.save();
+    ctx.translate(px * 1.15, py * 0.8);
+    ctx.fillStyle = 'rgba(10, 14, 13, 0.86)';
+    [[780 + sw * 0.5, 45, 165], [1010 + sw * 0.8, 18, 210], [1260 + sw, 42, 225], [1500 + sw, 98, 210]].forEach(([cx, cy, cr]) => {
+      ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+
+    // 160 Depth-of-Field 3D Fluttering Golden Blossoms
+    for (const pt of s9Petals) {
+      pt.x += (pt.vx + Math.sin(t * 1.6 + pt.rot) * 28) * pt.z * dt;
+      pt.y += pt.vy * pt.z * dt;
+      if (pt.y > 920) { pt.y = -20; pt.x = 300 + Math.random() * 1400; }
+      if (pt.x < -30) pt.x = 1630;
+      ctx.save();
+      ctx.translate(pt.x + px * pt.z, pt.y + py * pt.z);
+      ctx.rotate(pt.rot + t * 1.2 * pt.z);
+      ctx.fillStyle = `rgba(252, 212, 128, ${0.32 + pt.z * 0.34})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 4.2 * pt.z, 2.0 * pt.z, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // ---- SCENE 10 FX: 3D K-SHAPED REALITY RIFT ----
+  let kActiveIdx = 0;
+  let kProgressTarget = 0.45;
+  let kProgress = 0.45;
+  const kNodes = Array.from({ length: 48 }, (_, i) => ({
+    u: 0.08 + (i / 48) * 0.9,
+    upper: i % 2 === 0,
+    zOff: (Math.random() - 0.5) * 260,
+    size: 10 + Math.random() * 18
+  }));
+
+  function drawScene10(t, dt) {
+    kProgress += (kProgressTarget - kProgress) * Math.min(1, dt * 4.5);
+    const cam = {
+      ox: 790, oy: 470, fov: 880, dist: 920,
+      yaw: (mouse.sx - 0.5) * 0.28,
+      pitch: 0.16 + (mouse.sy - 0.5) * 0.12
+    };
+
+    const drawRibbon = (isUpper) => {
+      ctx.beginPath();
+      for (let k = 0; k <= 40; k++) {
+        const u = (k / 40) * kProgress;
+        const x = -580 + u * 1160;
+        const y = isUpper ? (65 - Math.pow(u, 1.38) * 265) : (65 + Math.pow(u, 1.28) * 145);
+        const p = proj3D(x, y, 0, cam);
+        if (!p) continue;
+        if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+      }
+      ctx.strokeStyle = isUpper ? '#fae0a8' : 'rgba(218, 126, 112, 0.85)';
+      ctx.lineWidth = isUpper ? 4.2 : 2.6;
+      if (!isUpper) ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+
+    // Draw 3D Monoliths drifting into two diverging parallel worlds
+    for (const nd of kNodes) {
+      if (nd.u > kProgress) continue;
+      const x = -580 + nd.u * 1160;
+      const y = nd.upper
+        ? (65 - Math.pow(nd.u, 1.38) * 265 + Math.sin(t * 1.5 + nd.u * 10) * 12)
+        : (65 + Math.pow(nd.u, 1.28) * 145 + Math.cos(t + nd.u * 9) * 8);
+      const p = proj3D(x, y, nd.zOff, cam);
+      if (!p) continue;
+      const sz = nd.size * p[2];
+      ctx.fillStyle = nd.upper ? 'rgba(230, 184, 106, 0.34)' : 'rgba(148, 86, 78, 0.28)';
+      ctx.strokeStyle = nd.upper ? 'rgba(250, 224, 168, 0.82)' : 'rgba(200, 114, 102, 0.52)';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz * (nd.upper ? 0.65 : 1.5));
+      ctx.strokeRect(p[0] - sz / 2, p[1] - sz / 2, sz, sz * (nd.upper ? 0.65 : 1.5));
+    }
+
+    drawRibbon(false);
+    drawRibbon(true);
+
+    // Origin 2026 Node & Dynamic Head Endpoint Readouts
+    const p0 = proj3D(-580, 65, 0, cam);
+    if (p0) {
+      ctx.beginPath(); ctx.arc(p0[0], p0[1], 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.fillStyle = 'rgba(245, 241, 232, 0.86)';
+      ctx.font = '600 14px "Cascadia Mono", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2026（基期 100）', p0[0], p0[1] + 28);
+    }
+
+    const endX = -580 + kProgress * 1160;
+    const pUp = proj3D(endX, 65 - Math.pow(kProgress, 1.38) * 265, 0, cam);
+    const pDn = proj3D(endX, 65 + Math.pow(kProgress, 1.28) * 145, 0, cam);
+    const yr = Math.round(2026 + kProgress * 10);
+    const upVal = Math.round(100 + Math.pow(kProgress, 1.25) * 98);
+    const dnVal = Math.round(100 - Math.pow(kProgress, 1.15) * 18);
+
+    if (pUp && pDn) {
+      // Glowing vertical divergence measurement laser
+      ctx.beginPath();
+      ctx.moveTo(pUp[0], pUp[1]); ctx.lineTo(pDn[0], pDn[1]);
+      ctx.strokeStyle = 'rgba(250, 224, 168, 0.42)';
+      ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4; ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.beginPath(); ctx.arc(pUp[0], pUp[1], 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#fae0a8'; ctx.fill();
+      ctx.beginPath(); ctx.arc(pDn[0], pDn[1], 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#e87f6d'; ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#fae0a8';
+      ctx.font = '700 22px "Noto Serif TC", serif';
+      ctx.fillText(`天母地景資產 ${upVal}`, pUp[0] + 18, pUp[1] + 6);
+
+      ctx.fillStyle = '#f09b8c';
+      ctx.font = '600 18px "Noto Serif TC", serif';
+      ctx.fillText(`一般通勤小宅 ${dnVal}`, pDn[0] + 18, pDn[1] + 6);
+
+      const ratio = (upVal / dnVal).toFixed(1);
+      rrect(ctx, pUp[0] + 18, (pUp[1] + pDn[1]) / 2 - 22, 188, 44, 10);
+      ctx.fillStyle = 'rgba(12, 18, 16, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(230, 184, 106, 0.65)';
+      ctx.stroke();
+      ctx.fillStyle = '#fae0a8';
+      ctx.font = '700 16px "Noto Serif TC", serif';
+      ctx.fillText(`${yr} 分化 × ${ratio} 倍`, pUp[0] + 34, (pUp[1] + pDn[1]) / 2 + 6);
+    }
+  }
+
+  // ---- SCENE 11 FX: 3D ROTATING BRASS & EMERALD SURVEYOR COMPASS ----
+  let activeQuad = -1;
+  function drawScene11(t) {
+    const cx = 800, cy = 486;
+    const tilt = (mouse.sx - 0.5) * 0.22;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Outer engraved architectural brass rings (cleanly contained inside center corridor x: 616..984!)
+    [182, 148, 106, 58].forEach((r, idx) => {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.strokeStyle = idx % 2 === 0 ? 'rgba(26, 92, 70, 0.28)' : 'rgba(180, 112, 28, 0.34)';
+      ctx.lineWidth = idx === 0 ? 1.8 : 1.1;
+      if (idx === 1) ctx.setLineDash([5, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    // Rotating 72-degree precision compass ticks
+    ctx.save();
+    ctx.rotate(t * 0.08 + tilt);
+    for (let i = 0; i < 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const major = i % 6 === 0;
+      const r1 = major ? 162 : 172, r2 = 182;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+      ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+      ctx.strokeStyle = major ? 'rgba(26, 92, 70, 0.62)' : 'rgba(20, 28, 25, 0.22)';
+      ctx.lineWidth = major ? 1.8 : 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 4 Quadrant Beam Connectors stopping cleanly inside outer brass ring (zero overlap with cards!)
+    const qAngles = [-2.52, -0.62, 2.52, 0.62];
+    qAngles.forEach((ang, idx) => {
+      const lit = activeQuad === idx;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * 38, Math.sin(ang) * 38);
+      ctx.lineTo(Math.cos(ang) * 182, Math.sin(ang) * 182);
+      ctx.strokeStyle = lit ? '#1a5c46' : 'rgba(26, 92, 70, 0.22)';
+      ctx.lineWidth = lit ? 3 : 1.2;
+      ctx.stroke();
+    });
+
+    // Central Spinning Compass Needle
+    const targetAng = activeQuad >= 0 ? qAngles[activeQuad] : Math.sin(t * 0.6) * 0.6 - Math.PI / 2;
+    ctx.save();
+    ctx.rotate(targetAng);
+    ctx.beginPath();
+    ctx.moveTo(96, 0); ctx.lineTo(0, -14); ctx.lineTo(-42, 0); ctx.lineTo(0, 14);
+    ctx.closePath();
+    ctx.fillStyle = '#1a5c46';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(96, 0); ctx.lineTo(0, -14); ctx.lineTo(0, 14); ctx.closePath();
+    ctx.fillStyle = '#b4701c';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fillStyle = '#f5f1e8';
+    ctx.fill();
+    ctx.strokeStyle = '#1a5c46';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#1a5c46';
+    ctx.font = '700 13px "Cascadia Mono", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('2036', 0, 44);
+    ctx.restore();
+  }
+
+  // ---- SCENE 12 FX: Layered Yangmingshan Dawn Silhouettes & Ascending Light ----
+  const s12Motes = Array.from({ length: 85 }, () => ({
+    x: Math.random() * 1600,
+    y: 340 + Math.random() * 580,
+    r: 1.2 + Math.random() * 2.8,
+    vy: -24 - Math.random() * 44,
+    ph: Math.random() * 6.28
+  }));
+
+  function drawScene12(t, dt) {
+    const mx = (mouse.sx - 0.5) * 32;
+    const ridges = [
+      { y: 650, amp: 118, f: 0.0022, ph: 0.7, col: 'rgba(20, 30, 28, 0.56)', rim: 'rgba(255, 224, 160, 0.52)', par: 0.28 },
+      { y: 710, amp: 92, f: 0.0029, ph: 2.3, col: 'rgba(14, 21, 20, 0.76)', rim: 'rgba(230, 184, 106, 0.36)', par: 0.55 },
+      { y: 775, amp: 66, f: 0.0036, ph: 4.1, col: 'rgba(9, 14, 13, 0.92)', rim: 'rgba(132, 223, 192, 0.24)', par: 0.85 },
+      { y: 836, amp: 42, f: 0.0044, ph: 1.4, col: '#060908', rim: 'rgba(230, 184, 106, 0.16)', par: 1.1 }
+    ];
+    for (const rg of ridges) {
+      ctx.beginPath();
+      for (let x = -50; x <= 1650; x += 24) {
+        const y = rg.y - Math.sin(x * rg.f + rg.ph) * rg.amp * 0.62 - Math.cos(x * rg.f * 1.8 - rg.ph) * rg.amp * 0.38;
+        if (x === -50) ctx.moveTo(x + mx * rg.par, y);
+        else ctx.lineTo(x + mx * rg.par, y);
+      }
+      ctx.strokeStyle = rg.rim;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.lineTo(1660, 920);
+      ctx.lineTo(-60, 920);
+      ctx.closePath();
+      ctx.fillStyle = rg.col;
+      ctx.fill();
+    }
+
+    for (const m of s12Motes) {
+      m.y += m.vy * dt;
+      m.x += Math.sin(t * 0.8 + m.ph) * 16 * dt;
+      if (m.y < 100) { m.y = 910; m.x = Math.random() * 1600; }
+      const a = Math.sin(((910 - m.y) / 810) * Math.PI) * 0.72;
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 228, 166, ${Math.max(0, a)})`;
+      ctx.fill();
+    }
+  }
+
+  /* =========================================================
+     5. CONTINUOUS CINEMA MATCH-CUT ENGINE & SCENE CONTROLLER
+        All 11 adjacent cuts choreographed with film-editing grammar
+     ========================================================= */
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const total = scenes.length;
+  let current = 0;
+  let pendingShatter = false;
+  let autoPlay = false;
+  let autoTimer = null;
+
+  const hudCh = document.getElementById('hud-chapter');
+  const hudCutTag = document.getElementById('hud-cut-tag');
+  const pgNow = document.getElementById('pg-now');
+  const prog = document.getElementById('hud-prog');
+  const rail = document.getElementById('hud-rail');
+  const idxModal = document.getElementById('index-modal');
+  const idxGrid = document.getElementById('idx-grid');
+
+  const cutLabels = {
+    '0->1': '轉場 · 3D 破錨爆裂',
+    '1->2': '匹配剪輯 · 俯衝推鏡接軌',
+    '2->3': '匹配剪輯 · 熱浪結界擦除',
+    '3->4': '匹配剪輯 · 氣流漩渦化星河',
+    '4->5': '匹配剪輯 · 算力方塊倍增',
+    '5->6': '匹配剪輯 · 直穿建築 X 光解構',
+    '6->7': '匹配剪輯 · 巡航光環化心跳',
+    '7->8': '匹配剪輯 · 同心波紋落黃昏',
+    '8->9': '匹配剪輯 · 地平線維度撕裂',
+    '9->10': '匹配剪輯 · 金弧捲圓白晝虹膜',
+    '10->11': '匹配剪輯 · 羅盤化陽明山旭日'
+  };
+
+  const tr = {
+    active: false,
+    from: 0,
+    to: 0,
+    elapsed: 0,
+    dur: 1.22,
+    textActivated: false
+  };
+  let cutTagTimer = null;
+
+  function easeIO(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+  function showCutBadge(label) {
+    clearTimeout(cutTagTimer);
+    if (!label) { hudCutTag.classList.remove('show'); return; }
+    hudCutTag.textContent = label;
+    hudCutTag.classList.add('show');
+    cutTagTimer = setTimeout(() => hudCutTag.classList.remove('show'), 1450);
+  }
+
+  function drawSceneById(id, t, dt) {
+    switch (id) {
+      case 1: drawScene02(t); break;
+      case 2: drawScene03(t, dt); break;
+      case 3: drawScene04(t, dt); break;
+      case 4: drawScene05(t, dt); break;
+      case 5: drawScene06(t, dt); break;
+      case 6: drawScene07(t, dt); break;
+      case 7: drawScene08(t); break;
+      case 8: drawScene09(t, dt); break;
+      case 9: drawScene10(t, dt); break;
+      case 10: drawScene11(t); break;
+      case 11: drawScene12(t, dt); break;
+    }
+  }
+
+  // ---- BESPOKE 11-CUT CINEMATIC MATCH-CUT RENDERER ----
+  function drawMatchCutBridge(from, to, rawP, t, dt) {
+    const p = clamp01(rawP);
+    const e = easeIO(p);
+    const key = `${from}->${to}`;
+
+    // CUT 02 -> 03: Aerial Dolly-Tilt Match Cut (Mountain Ridges Dive -> North Taipei Map + Emerald Wall)
+    if (key === '1->2') {
+      if (p < 0.65) {
+        const a1 = 1 - easeIO(clamp01(p / 0.65));
+        ctx.save();
+        ctx.globalAlpha = a1;
+        ctx.translate(800, 450);
+        ctx.scale(1 + e * 0.45, 1 + e * 0.45);
+        ctx.translate(-800 + e * 140, -450 - e * 110);
+        drawScene02(t);
+        ctx.restore();
+      }
+      if (p > 0.28) {
+        const p2 = clamp01((p - 0.28) / 0.72);
+        const e2 = easeOut(p2);
+        ctx.save();
+        ctx.globalAlpha = e2;
+        ctx.translate(800, 450);
+        ctx.scale(1.22 - 0.22 * e2, 1.22 - 0.22 * e2);
+        ctx.translate(-800, -450 + (1 - e2) * 70);
+        drawScene03(t, dt);
+        ctx.restore();
+      }
+      // Shared Emerald Laser Spine extruding from mountain valley into Huangxi forcefield!
+      const seamAlpha = Math.sin(p * Math.PI);
+      const seamH = easeOut(p) * 760;
+      const sx = 800 + e * 165;
+      const lg = ctx.createLinearGradient(0, 780 - seamH, 0, 780);
+      lg.addColorStop(0, 'rgba(132, 235, 198, 0)');
+      lg.addColorStop(0.5, `rgba(132, 235, 198, ${seamAlpha * 0.85})`);
+      lg.addColorStop(1, 'rgba(132, 235, 198, 0)');
+      ctx.strokeStyle = lg;
+      ctx.lineWidth = 5 * seamAlpha;
+      ctx.beginPath(); ctx.moveTo(sx, 780 - seamH); ctx.lineTo(sx, 780); ctx.stroke();
+      return;
+    }
+
+    // CUT 03 -> 04: Thermal Clash Front Wipe Match Cut (Emerald Forcefield Tears Open Into 42C vs Wind!)
+    if (key === '2->3') {
+      const originX = 960;
+      const leftEdge = originX - e * (originX + 40);
+      const rightEdge = originX + e * (1640 - originX);
+
+      // Outside expanding band: Scene 03 dissolving
+      ctx.save();
+      ctx.globalAlpha = 1 - e * 0.6;
+      drawScene03(t, dt);
+      ctx.restore();
+
+      // Inside expanding thermal-wind front: Scene 04 takes over cleanly!
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(leftEdge, 0, rightEdge - leftEdge, 900);
+      ctx.clip();
+      ctx.clearRect(leftEdge, 0, rightEdge - leftEdge, 900);
+      drawScene04(t, dt);
+      ctx.restore();
+
+      // Twin luminous clash beams sweeping outward
+      const glowA = Math.sin(p * Math.PI);
+      [leftEdge, rightEdge].forEach((bx, bi) => {
+        const col = bi === 0 ? `rgba(255, 128, 84, ${glowA * 0.9})` : `rgba(132, 240, 200, ${glowA * 0.9})`;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(bx, 0); ctx.lineTo(bx, 900); ctx.stroke();
+      });
+      return;
+    }
+
+    // CUT 04 -> 05: Wind-Vortex-to-Star-River Momentum Reversal Match Cut!
+    if (key === '3->4') {
+      const vx = 532, vy = 648; // Exact Beishike Compute Core landing point
+      if (p < 0.56) {
+        ctx.save();
+        ctx.globalAlpha = 1 - easeIO(clamp01(p / 0.56));
+        drawScene04(t, dt);
+        ctx.restore();
+      }
+      if (p > 0.42) {
+        const p2 = clamp01((p - 0.42) / 0.58);
+        const e2 = easeOut(p2);
+        ctx.save();
+        ctx.globalAlpha = e2;
+        ctx.translate(vx, vy);
+        ctx.scale(0.35 + 0.65 * e2, 0.35 + 0.65 * e2);
+        ctx.translate(-vx, -vy);
+        drawScene05(t, dt);
+        ctx.restore();
+      }
+      // Swirling Emerald-to-Gold Momentum Match Streaks imploding -> exploding across Huangxi!
+      for (let i = 0; i < 42; i++) {
+        const ang0 = (i / 42) * Math.PI * 2;
+        if (p < 0.52) {
+          const u = easeIO(p / 0.52);
+          const rad = (1 - u) * (420 + (i % 5) * 120);
+          const a = ang0 + u * 4.2;
+          const x = vx + Math.cos(a) * rad * 1.4;
+          const y = vy + Math.sin(a) * rad * 0.72;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5 + u * 2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(138, 240, 205, ${(1 - Math.abs(u - 0.5) * 1.4) * 0.9})`;
+          ctx.fill();
+        } else {
+          const u = easeOut((p - 0.52) / 0.48);
+          const x = vx + (1215 - vx) * u;
+          const arc = Math.sin(u * Math.PI);
+          const y = vy + (520 - vy) * u - arc * (135 + (i % 7) * 20);
+          ctx.beginPath();
+          ctx.arc(x, y, 2.8 * (1 - u * 0.4), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(250, 224, 152, ${(1 - u) * 0.92})`;
+          ctx.fill();
+        }
+      }
+      // Core ignition flash right at p = 0.5
+      const fl = Math.exp(-Math.pow((p - 0.5) * 9, 2));
+      if (fl > 0.02) {
+        const rg = ctx.createRadialGradient(vx, vy, 2, vx, vy, 180 * fl);
+        rg.addColorStop(0, `rgba(255, 248, 225, ${fl * 0.95})`);
+        rg.addColorStop(1, 'rgba(132, 235, 198, 0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(vx, vy, 180 * fl, 0, Math.PI * 2); ctx.fill();
+      }
+      return;
+    }
+
+    // CUT 05 -> 06: Cube-to-9-Towers Graphic Match Cut!
+    if (key === '4->5') {
+      if (p < 0.50) {
+        const u = easeIO(p / 0.50);
+        ctx.save();
+        ctx.globalAlpha = 1 - u;
+        ctx.translate(532, 648);
+        ctx.scale(1 + u * 0.75, 1 + u * 0.75);
+        ctx.translate(-532, -648);
+        drawScene05(t, dt);
+        ctx.restore();
+      }
+      // 1 geometric cube multiplying sideways into 9 vertical extruded gray towers!
+      if (p > 0.25 && p < 0.85) {
+        const u = easeIO(clamp01((p - 0.25) / 0.55));
+        const fade = p > 0.68 ? 1 - (p - 0.68) / 0.17 : 1;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        for (let i = 0; i < 9; i++) {
+          const targetX = 405 + i * 74;
+          const x = 532 + (targetX - 532) * u;
+          const h = 48 + (165 + (i % 3) * 18) * u;
+          const y = 615 - h;
+          ctx.fillStyle = 'rgba(84, 88, 92, 0.42)';
+          ctx.strokeStyle = 'rgba(218, 128, 108, 0.72)';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(x - 14, y, 28, h);
+          ctx.strokeRect(x - 14, y, 28, h);
+        }
+        ctx.restore();
+      }
+      if (p > 0.56) {
+        const p2 = clamp01((p - 0.56) / 0.44);
+        // Hold domino clock until the 9 towers fully snap in!
+        if (p < 0.78) dominoClock = 0.25;
+        ctx.save();
+        ctx.globalAlpha = easeOut(p2);
+        drawScene06(t, dt);
+        ctx.restore();
+      }
+      return;
+    }
+
+    // CUT 06 -> 07: Continuous Architectural Push-Through & X-Ray Explode Match Cut!
+    if (key === '5->6') {
+      if (p < 0.58) {
+        const u = easeIO(p / 0.58);
+        // Zoom directly into Scene 06's surviving golden Tianmu house (~1195, 515 -> 1035, 475)!
+        ctx.save();
+        ctx.globalAlpha = 1 - u;
+        ctx.translate(1035, 475);
+        ctx.scale(1 + u * 0.52, 1 + u * 0.52);
+        ctx.translate(-1035 - (1 - u) * 140, -475 - (1 - u) * 35);
+        drawScene06(t, dt);
+        ctx.restore();
+      }
+      if (p > 0.36) {
+        const p2 = clamp01((p - 0.36) / 0.64);
+        // Start Scene 07 ASSEMBLED (0.0) matching Scene 06's solid house, then EXPLODE open at p=0.52!
+        holoTargetExplode = p < 0.52 ? 0.0 : 1.0;
+        if (p < 0.44) holoExplode = 0.0;
+        ctx.save();
+        ctx.globalAlpha = easeOut(p2);
+        drawScene07(t, dt);
+        ctx.restore();
+      }
+      return;
+    }
+
+    // CUT 07 -> 08: Patrol Beacon Ring -> Concentric Heartbeat Ripple Graphic Match Cut!
+    if (key === '6->7') {
+      if (p < 0.52) {
+        holoTargetExplode = 0.0;
+        ctx.save();
+        ctx.globalAlpha = 1 - easeIO(p / 0.52);
+        drawScene07(t, dt);
+        ctx.restore();
+      }
+      if (p > 0.44) {
+        const p2 = clamp01((p - 0.44) / 0.56);
+        ctx.save();
+        ctx.globalAlpha = easeOut(p2);
+        drawScene08(t);
+        ctx.restore();
+      }
+      // THE GRAPHIC MATCH RING: glides seamlessly from Hologram Beacon (1035, 515) -> Longevity Radar Center (800, 625)!
+      const rx = 1035 + (800 - 1035) * e;
+      const ry = 515 + (625 - 515) * e;
+      const r = 18 + Math.sin(p * Math.PI) * 165;
+      const ra = Math.sin(p * Math.PI);
+      ctx.beginPath();
+      ctx.ellipse(rx, ry, r * 1.45, r * 0.58, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(250, 224, 168, ${ra * 0.95})`;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(rx, ry, 7 * ra + 2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 248, 222, ${ra})`;
+      ctx.fill();
+      return;
+    }
+
+    // CUT 08 -> 09: Concentric Vitality Rings -> Twilight Jazz Courtyard Acoustic Match Cut!
+    if (key === '7->8') {
+      if (p < 0.56) {
+        ctx.save();
+        ctx.globalAlpha = 1 - easeIO(p / 0.56);
+        drawScene08(t);
+        ctx.restore();
+      }
+      if (p > 0.34) {
+        const p2 = clamp01((p - 0.34) / 0.66);
+        const e2 = easeOut(p2);
+        ctx.save();
+        ctx.globalAlpha = e2;
+        ctx.translate(0, (1 - e2) * 95);
+        drawScene09(t, dt);
+        ctx.restore();
+      }
+      // Shared Golden Acoustic Rings gliding from Longevity Center (800, 625) -> Alley Courtyard (1044, 728)!
+      const cx = 800 + (1044 - 800) * e;
+      const cy = 625 + (728 - 625) * e;
+      const alpha = Math.sin(p * Math.PI);
+      for (let k = 0; k < 3; k++) {
+        const rr = 55 + k * 65 + e * 45;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rr * 1.6, rr * 0.36, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(250, 224, 168, ${alpha * (0.75 - k * 0.2)})`;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+      return;
+    }
+
+    // CUT 09 -> 10: Alley Skyline Collapse -> Horizon Laser Fracture -> 3D K-Rift Match Cut!
+    if (key === '8->9') {
+      const hy = 528;
+      if (p < 0.48) {
+        const u = easeIO(p / 0.48);
+        ctx.save();
+        ctx.globalAlpha = 1 - u;
+        ctx.translate(800, hy);
+        ctx.scale(1, Math.max(0.02, 1 - u * 0.96));
+        ctx.translate(-800, -hy);
+        drawScene09(t, dt);
+        ctx.restore();
+      }
+      // Incandescent Horizontal Fracture Beam snapping open into the K-Rift!
+      const beamA = Math.sin(p * Math.PI);
+      if (p < 0.52) {
+        const bw = easeOut(p / 0.52) * 1600;
+        ctx.strokeStyle = `rgba(255, 232, 168, ${beamA * 0.95})`;
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(800 - bw / 2, hy); ctx.lineTo(800 + bw / 2, hy); ctx.stroke();
+      } else {
+        const u = easeOut((p - 0.52) / 0.48);
+        kProgress = 0.04 + u * (kProgressTarget - 0.04);
+        ctx.save();
+        ctx.globalAlpha = u;
+        drawScene10(t, dt);
+        ctx.restore();
+      }
+      return;
+    }
+
+    // CUT 10 -> 11: Dark K-Curve Coils Into 182px Brass Ring -> Daylight Limestone Iris Match Cut!
+    if (key === '9->10') {
+      const cx = 800, cy = 486;
+      if (p < 0.72) {
+        ctx.save();
+        ctx.globalAlpha = 1 - easeIO(clamp01(p / 0.72));
+        drawScene10(t, dt);
+        ctx.restore();
+      }
+      // Expanding Daylight Limestone Iris blooming directly out of the 182px Brass Compass Ring!
+      if (p > 0.28) {
+        const u = easeIO(clamp01((p - 0.28) / 0.72));
+        const irisR = u * 1080;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, irisR, 0, Math.PI * 2);
+        ctx.clip();
+        const lg = ctx.createRadialGradient(cx, cy, 40, cx, cy, 1080);
+        lg.addColorStop(0, '#faf6ec');
+        lg.addColorStop(1, '#e8e2d4');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, 1600, 900);
+        drawScene11(t);
+        ctx.restore();
+      }
+      // Coiling Golden 182px Compass Ring locking at dead-center (800, 486)!
+      const ringSweep = clamp01(p / 0.55) * Math.PI * 2;
+      const ringA = Math.sin(p * Math.PI);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 182, -Math.PI / 2, -Math.PI / 2 + ringSweep);
+      ctx.strokeStyle = `rgba(230, 184, 106, ${ringA * 0.95})`;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      return;
+    }
+
+    // CUT 11 -> 12: Brass Compass Ignites Into Rising Sun Over Yangmingshan (Kubrick Match Cut!)
+    if (key === '10->11') {
+      const cx = 800;
+      const sunY = 486 + (648 - 486) * e;
+      const sunR = 182 - (182 - 86) * e;
+
+      // Daylight limestone gently eclipsing into dawn sky
+      if (p < 0.56) {
+        const u = easeIO(p / 0.56);
+        ctx.save();
+        ctx.globalAlpha = 1 - u;
+        const lg = ctx.createRadialGradient(cx, 486, 40, cx, 486, 1080);
+        lg.addColorStop(0, '#faf6ec');
+        lg.addColorStop(1, '#e8e2d4');
+        ctx.fillStyle = lg;
+        ctx.fillRect(0, 0, 1600, 900);
+        drawScene11(t);
+        ctx.restore();
+      }
+
+      // The Brass Compass Circle literally becomes the glowing Solar Disc descending to horizon!
+      const orbA = Math.sin(p * Math.PI);
+      const sg = ctx.createRadialGradient(cx, sunY, 8, cx, sunY, sunR * 2.6);
+      sg.addColorStop(0, `rgba(255, 246, 214, ${orbA * 0.96})`);
+      sg.addColorStop(0.45, `rgba(242, 188, 96, ${orbA * 0.62})`);
+      sg.addColorStop(1, 'rgba(242, 188, 96, 0)');
+      ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.arc(cx, sunY, sunR * 2.6, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(cx, sunY, sunR, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255, 232, 168, ${orbA * 0.9})`;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Yangmingshan Mountain Ridges rising majestically in front of the glowing Compass-Sun!
+      if (p > 0.36) {
+        const p2 = clamp01((p - 0.36) / 0.64);
+        const e2 = easeOut(p2);
+        ctx.save();
+        ctx.globalAlpha = e2;
+        ctx.translate(0, (1 - e2) * 230);
+        drawScene12(t, dt);
+        ctx.restore();
+      }
+      return;
+    }
+
+    // Fallback for Reverse (←) or Direct Overview Jump: Silky Optical Cross-Dissolve + Subtle Depth Glide!
+    if (from > 0) {
+      ctx.save();
+      ctx.globalAlpha = 1 - e;
+      ctx.translate(800, 450);
+      ctx.scale(1 - e * 0.05, 1 - e * 0.05);
+      ctx.translate(-800, -450);
+      drawSceneById(from, t, dt);
+      ctx.restore();
+    }
+    if (to > 0) {
+      ctx.save();
+      ctx.globalAlpha = e;
+      ctx.translate(800, 450);
+      ctx.scale(1.05 - e * 0.05, 1.05 - e * 0.05);
+      ctx.translate(-800, -450);
+      drawSceneById(to, t, dt);
+      ctx.restore();
+    }
+  }
+
+  const names = [
+    '最後一張無聊的簡報（陷阱）',
+    '座標粉碎 · 陽明山麓 3D 航拍',
+    '沒有捷運的物理防火牆',
+    '42°C 台北盆地熔爐與山風',
+    '北士科：天母的帕羅奧圖時刻',
+    '高公設鳥籠的 3D 骨牌坍塌',
+    '老屋 3D 全息解構個人總部',
+    '長壽經濟：台北的瑞士蒙特勒',
+    '後百貨時代的欒樹黃昏沙龍',
+    '維度撕裂：收藏品 K 型定價',
+    '2036 買方四象限羅盤',
+    '終幕：2036 慢世界入場券'
+  ];
+
+  const pipEls = [];
+  const cardEls = [];
+  names.forEach((nm, i) => {
+    const pip = document.createElement('div');
+    pip.className = 'rail-pip' + (i === 0 ? ' active' : '');
+    pip.title = `${String(i + 1).padStart(2, '0')} · ${nm}`;
+    pip.addEventListener('click', (e) => { e.stopPropagation(); sfx.unlock(); goTo(i); });
+    rail.appendChild(pip);
+    pipEls.push(pip);
+
+    const card = document.createElement('div');
+    card.className = 'idx-card' + (i === 0 ? ' curr' : '');
+    card.innerHTML = `<div class="n">${String(i + 1).padStart(2, '0')} / 12</div><div class="t">${nm}</div>`;
+    card.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sfx.unlock();
+      idxModal.classList.remove('open');
+      goTo(i);
+    });
+    idxGrid.appendChild(card);
+    cardEls.push(card);
+  });
+
+  function applyChrome(idx) {
+    const mode = scenes[idx].dataset.mode;
+    const root = document.documentElement;
+    stage.classList.toggle('is-boring', mode === 'boring');
+    stage.classList.toggle('is-light', mode === 'light');
+    document.body.classList.toggle('boring-mode', mode === 'boring');
+    document.body.classList.toggle('light-mode', mode === 'light');
+
+    if (mode === 'light') {
+      root.style.setProperty('--hud-ink', '#141c19');
+      root.style.setProperty('--hud-dim', 'rgba(20, 28, 25, 0.56)');
+      root.style.setProperty('--hud-border', 'rgba(20, 28, 25, 0.22)');
+      root.style.setProperty('--hud-bg', 'rgba(255, 253, 247, 0.68)');
+      root.style.setProperty('--hud-accent', '#1a5c46');
+    } else {
+      root.style.setProperty('--hud-ink', '#f5f1e8');
+      root.style.setProperty('--hud-dim', 'rgba(245, 241, 232, 0.56)');
+      root.style.setProperty('--hud-border', 'rgba(245, 241, 232, 0.20)');
+      root.style.setProperty('--hud-bg', 'rgba(12, 16, 15, 0.50)');
+      root.style.setProperty('--hud-accent', '#e6b86a');
+    }
+  }
+
+  function transitionShaderTo(idx) {
+    shaderState.modeA = shaderState.modeB;
+    shaderState.modeB = sceneToShader[idx] ?? 0;
+    shaderState.mix = 0;
+  }
+
+  function finalizeActiveTransition() {
+    if (!tr.active) return;
+    tr.active = false;
+    scenes.forEach((s, i) => {
+      s.classList.remove('exiting');
+      s.classList.toggle('active', i === tr.to);
+    });
+    current = tr.to;
+    shaderState.modeA = sceneToShader[current] ?? 0;
+    shaderState.modeB = shaderState.modeA;
+    shaderState.mix = 1;
+    applyChrome(current);
+    if (current === 6) holoTargetExplode = 1.0;
+  }
+
+  function goTo(targetIdx) {
+    if (pendingShatter || targetIdx < 0 || targetIdx >= total) return;
+    if (tr.active) finalizeActiveTransition();
+    if (targetIdx === current) return;
+    const fromIdx = current;
+    const dir = targetIdx > fromIdx ? 1 : -1;
+
+    // CUT 01 -> 02: Glitch + 168-Shard 3D Glass Explosion!
+    if (fromIdx === 0 && targetIdx === 1) {
+      pendingShatter = true;
+      glitchTimer = 0.28;
+      sfx.playShatterExplosion();
+      setTimeout(() => {
+        pendingShatter = false;
+        glitchTimer = 0;
+        buildAndLaunchShatter();
+        commitScene(0, 1, 1, true);
+      }, 270);
+      return;
+    }
+
+    commitScene(fromIdx, targetIdx, dir, false);
+  }
+
+  function commitScene(fromIdx, targetIdx, dir, fromShatter) {
+    const key = `${fromIdx}->${targetIdx}`;
+    const isMatchCut = !fromShatter && targetIdx > 0 && fromIdx > 0;
+
+    // Exit previous typography cleanly
+    scenes.forEach((s) => s.classList.remove('active', 'exiting'));
+    if (isMatchCut) {
+      scenes[fromIdx].classList.add('exiting');
+      tr.active = true;
+      tr.from = fromIdx;
+      tr.to = targetIdx;
+      tr.elapsed = 0;
+      tr.dur = key === '10->11' ? 1.42 : (Math.abs(targetIdx - fromIdx) === 1 ? 1.24 : 0.72);
+      tr.textActivated = false;
+    } else {
+      tr.active = false;
+      scenes[targetIdx].classList.add('active');
+    }
+
+    current = targetIdx;
+
+    if (current === 0) {
+      paintBoringSlide(0, false);
+      shatterActive = false;
+    }
+    if (current === 5) resetDominoes();
+    if (current === 6) {
+      holoTargetExplode = (key === '5->6') ? 0.0 : 1.0;
+      if (key === '5->6') holoExplode = 0.0;
+      document.getElementById('btn-holo-explode').classList.add('active');
+      document.getElementById('btn-holo-assemble').classList.remove('active');
+    }
+    if (current === 9) {
+      kActiveIdx = 0; kProgressTarget = 0.45;
+      if (key === '8->9') kProgress = 0.04;
+      document.querySelectorAll('.s10-ms').forEach((b, i) => b.classList.toggle('active', i === 0));
+    }
+
+    if (key === '9->10') {
+      // Keep WebGL dark K-rift outside the expanding limestone iris, switch cleanly once iris fills frame
+      shaderState.modeA = 4; shaderState.modeB = 4; shaderState.mix = 1;
+    } else if (key === '10->11') {
+      // Reveal real-time WebGL Volumetric Dawn immediately behind the eclipsing limestone layer!
+      shaderState.modeA = 6; shaderState.modeB = 6; shaderState.mix = 1;
+    } else {
+      transitionShaderTo(current);
+    }
+    if (!isMatchCut || (key !== '9->10' && key !== '10->11')) {
+      applyChrome(current);
+    }
+    hudCh.textContent = scenes[current].dataset.ch;
+    showCutBadge(cutLabels[key] || '');
+    pgNow.textContent = String(current + 1).padStart(2, '0');
+    prog.style.width = `${((current + 1) / total) * 100}%`;
+    pipEls.forEach((p, i) => p.classList.toggle('active', i === current));
+    cardEls.forEach((c, i) => c.classList.toggle('curr', i === current));
+
+    if (!fromShatter) {
+      sfx.playSceneCue(current, dir);
+      sfx.playMatchCutFoley(fromIdx, current);
+    }
+    if (autoPlay) scheduleAutoNext();
+  }
+
+  function next() { if (current < total - 1) goTo(current + 1); }
+  function prev() { if (current > 0) goTo(current - 1); }
+
+  function scheduleAutoNext() {
+    clearTimeout(autoTimer);
+    if (!autoPlay) return;
+    const wait = current === 0 ? 2200 : current === 5 ? 6400 : 5400;
+    autoTimer = setTimeout(() => {
+      if (!autoPlay) return;
+      if (current < total - 1) next();
+      else toggleAuto(false);
+    }, wait);
+  }
+
+  function toggleAuto(force) {
+    autoPlay = typeof force === 'boolean' ? force : !autoPlay;
+    const btn = document.getElementById('btn-auto');
+    btn.classList.toggle('active-on', autoPlay);
+    btn.textContent = autoPlay ? '⏸ 自動放映中' : '▶ 自動放映';
+    if (autoPlay) scheduleAutoNext();
+    else clearTimeout(autoTimer);
+  }
+
+  /* =========================================================
+     6. INTERACTION BINDINGS
+     ========================================================= */
+  document.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+
+  stage.addEventListener('click', (e) => {
+    if (idxModal.classList.contains('open')) return;
+    if (e.target.closest('button, .hud-actions, .hud-rail, .hud-page, .edge-arrow, .s10-scrubber, .s11-quad')) return;
+    sfx.unlock();
+    next();
+  });
+
+  document.getElementById('nav-prev').addEventListener('click', (e) => { e.stopPropagation(); sfx.unlock(); prev(); });
+  document.getElementById('nav-next').addEventListener('click', (e) => { e.stopPropagation(); sfx.unlock(); next(); });
+  document.getElementById('btn-audio').addEventListener('click', (e) => { e.stopPropagation(); sfx.toggleMute(); });
+  document.getElementById('btn-auto').addEventListener('click', (e) => { e.stopPropagation(); sfx.unlock(); toggleAuto(); });
+  document.getElementById('btn-fs').addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock();
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+  document.getElementById('hud-page').addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock(); sfx.playBell(587.33, 0.05, 0.45);
+    idxModal.classList.toggle('open');
+  });
+  document.getElementById('btn-close-idx').addEventListener('click', (e) => {
+    e.stopPropagation(); idxModal.classList.remove('open');
+  });
+
+  // Scene 06 replay domino button
+  document.getElementById('btn-replay-domino').addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock(); resetDominoes();
+  });
+
+  // Scene 07 3D Hologram Explode / Assemble Toggle
+  const bExp = document.getElementById('btn-holo-explode');
+  const bAsm = document.getElementById('btn-holo-assemble');
+  bExp.addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock(); holoTargetExplode = 1.0;
+    bExp.classList.add('active'); bAsm.classList.remove('active');
+    sfx.playBell(659.25, 0.06, 0.6);
+  });
+  bAsm.addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock(); holoTargetExplode = 0.0;
+    bAsm.classList.add('active'); bExp.classList.remove('active');
+    sfx.playBell(440.00, 0.06, 0.6);
+  });
+
+  // Scene 10 K-Rift Scrubber Milestones
+  const kTargets = [0.42, 0.72, 1.0];
+  document.querySelectorAll('.s10-ms').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); sfx.unlock();
+      const idx = Number(btn.dataset.k);
+      kActiveIdx = idx;
+      kProgressTarget = kTargets[idx];
+      document.querySelectorAll('.s10-ms').forEach((b, i) => b.classList.toggle('active', i === idx));
+      sfx.playBell(440 * Math.pow(1.25, idx), 0.07, 0.9);
+    });
+  });
+
+  // Scene 11 Compass Quadrant Interaction
+  document.querySelectorAll('.s11-quad').forEach((q) => {
+    const qi = Number(q.dataset.q);
+    q.addEventListener('mouseenter', () => { activeQuad = qi; });
+    q.addEventListener('mouseleave', () => { activeQuad = -1; });
+    q.addEventListener('click', (e) => {
+      e.stopPropagation(); sfx.unlock();
+      activeQuad = qi;
+      document.querySelectorAll('.s11-quad').forEach((el, i) => el.classList.toggle('lit', i === qi));
+      sfx.playBell([369.99, 440.00, 554.37, 659.25][qi], 0.065, 0.7);
+    });
+  });
+
+  // Scene 12 Replay & Autoplay buttons
+  document.getElementById('btn-replay-all').addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock(); toggleAuto(false); goTo(0);
+  });
+  document.getElementById('btn-auto-end').addEventListener('click', (e) => {
+    e.stopPropagation(); sfx.unlock(); goTo(0); toggleAuto(true);
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && idxModal.classList.contains('open')) {
+      idxModal.classList.remove('open'); return;
+    }
+    if (idxModal.classList.contains('open')) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+      e.preventDefault(); next();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+      e.preventDefault(); prev();
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(total - 1);
+    } else if (e.key === 'a' || e.key === 'A') {
+      toggleAuto();
+    } else if (e.key === 'm' || e.key === 'M') {
+      sfx.toggleMute();
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  applyChrome(0);
+
+  /* =========================================================
+     7. UNIFIED 60FPS WEBGL + 3D PHYSICS RENDER LOOP
+     ========================================================= */
+  let lastT = performance.now();
+  const tStart = lastT;
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) * 0.001);
+    lastT = now;
+    const t = (now - tStart) * 0.001;
+
+    // Smooth camera mouse inertia
+    mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 6);
+    mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 6);
+
+    // 1. Render WebGL Shader Backdrop (smoothly synced to Match Cut progress!)
+    if (gl && glProg && (current > 0 || shatterActive)) {
+      const targetMixSpeed = tr.active ? (1 / tr.dur) : 1.4;
+      shaderState.mix = Math.min(1, shaderState.mix + dt * targetMixSpeed);
+      shaderState.shock = Math.max(0, shaderState.shock - dt * 1.6);
+      gl.uniform1f(glUni.time, t);
+      gl.uniform2f(glUni.mouse, mouse.sx, 1 - mouse.sy);
+      gl.uniform1f(glUni.modeA, shaderState.modeA);
+      gl.uniform1f(glUni.modeB, shaderState.modeB);
+      gl.uniform1f(glUni.mix, shaderState.mix);
+      gl.uniform1f(glUni.shock, shaderState.shock);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    // 2. Render 3D Perspective / Physics / Continuous Match-Cut Compositor
+    ctx.clearRect(0, 0, 1600, 900);
+
+    if (current === 0) {
+      if (glitchTimer > 0) {
+        glitchTimer = Math.max(0, glitchTimer - dt);
+        paintBoringSlide(1, true);
+        ctx.drawImage(boringCanvas, 0, 0);
+        for (let s = 0; s < 14; s++) {
+          const sy = Math.random() * 840;
+          const sh = 14 + Math.random() * 48;
+          const ox = (Math.random() - 0.5) * 90;
+          ctx.drawImage(boringCanvas, 0, sy, 1600, sh, ox, sy, 1600, sh);
+        }
+        ctx.fillStyle = 'rgba(232, 99, 74, 0.14)';
+        ctx.fillRect(0, 0, 1600, 900);
+      } else {
+        ctx.drawImage(boringCanvas, 0, 0);
+        if (mouse.x > 0.52 && Math.sin(t * 23) > 0.88) {
+          ctx.drawImage(boringCanvas, 805, 194, 718, 540, 805 + (Math.random() - 0.5) * 8, 194, 718, 540);
+        }
+      }
+    } else if (tr.active) {
+      tr.elapsed += dt;
+      const p = clamp01(tr.elapsed / tr.dur);
+      // Reveal incoming film title & dark/light chrome right as optical Match Cut lands!
+      if (!tr.textActivated && p >= 0.44) {
+        tr.textActivated = true;
+        scenes[tr.from].classList.remove('exiting');
+        scenes[tr.to].classList.add('active');
+        applyChrome(tr.to);
+      }
+      drawMatchCutBridge(tr.from, tr.to, p, t, dt);
+      if (p >= 1) {
+        if (tr.from === 9 && tr.to === 10) {
+          shaderState.modeA = 5; shaderState.modeB = 5; shaderState.mix = 1;
+        }
+        tr.active = false;
+        scenes[tr.from].classList.remove('exiting');
+        scenes[tr.to].classList.add('active');
+        applyChrome(tr.to);
+      }
+    } else {
+      drawSceneById(current, t, dt);
+      if (shatterActive) updateAndDrawShatter(dt);
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
