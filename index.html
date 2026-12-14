@@ -283,7 +283,7 @@
           <p class="hero-sub">屋主專屬雙格式簡報（9:16 行動版 ＋ 16:9 簡報室版）與房市專題一站管理。</p>
         </div>
         <div class="kpi-pills">
-          <span class="kpi-pill"><b>3</b> 份屋主提案（<b>6</b> 版雙格式）</span>
+          <span class="kpi-pill"><b>4</b> 份屋主提案（<b>8</b> 版雙格式＋3D 導覽）</span>
           <span class="kpi-pill"><b>1</b> 份房市互動簡報</span>
           <span class="kpi-pill"><b>1</b> 個精選待售案列表</span>
         </div>
@@ -296,10 +296,10 @@
 
     <div class="controls">
       <div class="tabs" id="filter-tabs" role="tablist">
-        <button class="tab-btn active" data-filter="all">全部 (5)</button>
-        <button class="tab-btn" data-filter="proposal">屋主銷售提案 (3)</button>
+        <button class="tab-btn active" data-filter="all">全部 (6)</button>
+        <button class="tab-btn" data-filter="proposal">屋主銷售提案 (4)</button>
         <button class="tab-btn" data-filter="showcase">房市專題與案件櫥窗 (2)</button>
-        <button class="tab-btn" data-filter="cad">含 CAD／3D (2)</button>
+        <button class="tab-btn" data-filter="cad">含 CAD／3D (3)</button>
       </div>
       <div class="search-wrap">
         <input type="search" id="search-input" class="search-input" placeholder="搜尋案名、路段、坪數、稅制、CAD..." aria-label="搜尋簡報">
@@ -309,20 +309,55 @@
 
     <div class="empty-state" id="empty-state">
       <p>找不到符合條件的簡報項目。</p>
-      <button type="button" class="tab-btn active" id="reset-filters">顯示全部 5 項</button>
+      <button type="button" class="tab-btn active" id="reset-filters">顯示全部 6 項</button>
     </div>
 
     <!-- SECTION 1: 屋主銷售提案 -->
     <section class="sec-block" id="sec-proposals">
       <div class="sec-head">
         <h2>屋主專屬銷售提案（雙格式同步版）</h2>
-        <span>每案皆含直式 9:16 行動版 ＋ 橫式 16:9 簡報室版</span>
+        <span>每案皆含直式 9:16 行動版 ＋ 橫式 16:9 簡報室版（東騰天母加贈 3D 日夜寫實鳥瞰）</span>
       </div>
-      <div class="cards-3">
+      <div class="cards-2">
+        <!-- Card 0: 東騰天母 -->
+        <article class="card" data-cat="proposal" data-cad="1" data-search="東騰天母 6樓 a戶 忠誠路二段 21巷 138.93 12666 四坡平 2027 15% 房地合一 cad a1-01 a1-02 3d 日夜 寫實鳥瞰 omnya">
+          <div class="cover">
+            <span class="badge pine">2026/12 最新｜含 3D 日夜導覽</span>
+            <img src="./assets/thumb_dongteng.jpg" alt="東騰天母 6樓 A戶 90cm比例校準 3D 寫實鳥瞰" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">《東騰天母》6 樓尊榮景觀戶（A 戶）</h3>
+              <p class="card-sub">士林區忠誠路二段 21 巷生活圈・6F／共 11F・一層兩戶雙電梯・李天鐸設計美學</p>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-cell"><div class="kpi-v">138.93 坪</div><div class="kpi-l">主＋陽 54.34 坪・4 坡平</div></div>
+              <div class="kpi-cell"><div class="kpi-v">12,666 萬</div><div class="kpi-l">現行開價（123.25 萬/坪）</div></div>
+              <div class="kpi-cell"><div class="kpi-v">2027/03 15%</div><div class="kpi-l">滿十年降 5%・0701 土增 0</div></div>
+            </div>
+            <div class="tags">
+              <span class="tag">Omnya 3D 日夜寫實鳥瞰</span>
+              <span class="tag">90cm 比例 CAD（A1-01/02）</span>
+              <span class="tag">社區 9 筆實登</span>
+              <span class="tag">3 連號車位＋電動樁</span>
+            </div>
+            <div class="actions">
+              <div class="act-primary">
+                <a class="btn btn-916" href="https://storychien.github.io/dongteng-proposal/dongteng_9x16.html" target="_blank" rel="noopener">📱 直式 9:16</a>
+                <a class="btn btn-169" href="https://storychien.github.io/dongteng-proposal/dongteng_16x9.html" target="_blank" rel="noopener">💻 橫式 16:9</a>
+              </div>
+              <div class="act-secondary">
+                <a class="btn btn-door" href="https://storychien.github.io/dongteng-proposal/3d_tour.html" target="_blank" rel="noopener">🧊 3D 日夜導覽 ↗</a>
+                <button type="button" class="btn btn-copy" data-copy="https://storychien.github.io/dongteng-proposal/" data-label="《東騰天母》6F A戶屋主專屬連結">📋 複製屋主連結</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
         <!-- Card 1: 天母晨曦 -->
         <article class="card" data-cat="proposal" data-cad="1" data-search="天母晨曦 7樓 頂樓 德行東路 338巷 55.84 5300 合法夾層 房地合一 35% cad a1-01 a1-02 3d 白圖">
           <div class="cover">
-            <span class="badge pine">2026/12 最新更新</span>
+            <span class="badge">2026/12</span>
             <img src="./assets/thumb_chenxi.jpg" alt="天母晨曦 3D 客餐廳美學升級示意圖" loading="lazy">
           </div>
           <div class="card-body">
@@ -553,6 +588,7 @@
           <ul>
             <li>總控入口：<code>d:\ANTIGRAVITY\deploy_hub\index.html</code></li>
             <li>天母 2036 專題：<code>d:\ANTIGRAVITY\deploy_hub\tianmu_2036.html</code></li>
+            <li>東騰天母 6F A 戶：<code>d:\ANTIGRAVITY\deploy_dongteng\</code></li>
             <li>天母晨曦 7F：<code>d:\ANTIGRAVITY\deploy_chenxi\</code></li>
             <li>蘭雅公園 3F：<code>d:\ANTIGRAVITY\deploy_lanya\</code></li>
             <li>天母雅廬頂樓：<code>d:\ANTIGRAVITY\deploy_yalu\</code></li>
@@ -562,6 +598,7 @@
           <h4>GitHub Pages 儲存庫（StoryChien）</h4>
           <ul>
             <li>總控入口：<a href="https://github.com/StoryChien/tianmu-proposals" target="_blank" rel="noopener">StoryChien/tianmu-proposals ↗</a></li>
+            <li>東騰天母 6F A 戶：<a href="https://github.com/StoryChien/dongteng-proposal" target="_blank" rel="noopener">StoryChien/dongteng-proposal ↗</a></li>
             <li>天母晨曦 7F：<a href="https://github.com/StoryChien/chenxi-proposal" target="_blank" rel="noopener">StoryChien/chenxi-proposal ↗</a></li>
             <li>蘭雅公園 3F：<a href="https://github.com/StoryChien/lanya-proposal" target="_blank" rel="noopener">StoryChien/lanya-proposal ↗</a></li>
             <li>天母雅廬頂樓：<a href="https://github.com/StoryChien/yalu-proposal" target="_blank" rel="noopener">StoryChien/yalu-proposal ↗</a></li>
