@@ -283,7 +283,7 @@
           <p class="hero-sub">屋主專屬雙格式簡報（9:16 行動版 ＋ 16:9 簡報室版）與房市專題一站管理。</p>
         </div>
         <div class="kpi-pills">
-          <span class="kpi-pill"><b>5</b> 份屋主提案（<b>10</b> 版雙格式＋3D 導覽）</span>
+          <span class="kpi-pill"><b>6</b> 份屋主提案（<b>12</b> 版雙格式＋3D 導覽）</span>
           <span class="kpi-pill"><b>1</b> 份房市互動簡報</span>
           <span class="kpi-pill"><b>1</b> 個精選待售案列表</span>
         </div>
@@ -296,10 +296,10 @@
 
     <div class="controls">
       <div class="tabs" id="filter-tabs" role="tablist">
-        <button class="tab-btn active" data-filter="all">全部 (7)</button>
-        <button class="tab-btn" data-filter="proposal">屋主銷售提案 (5)</button>
+        <button class="tab-btn active" data-filter="all">全部 (8)</button>
+        <button class="tab-btn" data-filter="proposal">屋主銷售提案 (6)</button>
         <button class="tab-btn" data-filter="showcase">房市專題與案件櫥窗 (2)</button>
-        <button class="tab-btn" data-filter="cad">含 CAD／3D (4)</button>
+        <button class="tab-btn" data-filter="cad">含 CAD／3D (5)</button>
       </div>
       <div class="search-wrap">
         <input type="search" id="search-input" class="search-input" placeholder="搜尋案名、路段、坪數、稅制、CAD..." aria-label="搜尋簡報">
@@ -309,7 +309,7 @@
 
     <div class="empty-state" id="empty-state">
       <p>找不到符合條件的簡報項目。</p>
-      <button type="button" class="tab-btn active" id="reset-filters">顯示全部 7 項</button>
+      <button type="button" class="tab-btn active" id="reset-filters">顯示全部 8 項</button>
     </div>
 
     <!-- SECTION 1: 屋主銷售提案 -->
@@ -319,6 +319,41 @@
         <span>每案皆含直式 9:16 行動版 ＋ 橫式 16:9 簡報室版（東騰天母加贈 3D 日夜寫實鳥瞰）</span>
       </div>
       <div class="cards-2">
+        <!-- Card 000: 聯上天母 11F + 11F之1 -->
+        <article class="card" data-cat="proposal" data-cad="1" data-search="聯上天母 11f 11樓 11樓之1 天母北路 130.72 13968 雙露台 三坡平 都更 權利變換 首移 減徵 40% cad a-101 a-102 打通 3d 白模 磺溪">
+          <div class="cover">
+            <span class="badge pine">2026/12 最新｜合售×分戶雙軌</span>
+            <img src="./assets/thumb_lianshang11f.jpg" alt="聯上天母 11F 與 11F之1 合併尺度 3D 建築白模" loading="lazy">
+          </div>
+          <div class="card-body">
+            <div>
+              <h3 class="card-title">《聯上天母》11F ＋ 11F之1 雙露台戶</h3>
+              <p class="card-sub">士林區天母北路生活圈・11F／共 24F・SRC 鋼骨面磺溪雙門牌・合售與 7,000 萬內分戶雙軌提案</p>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-cell"><div class="kpi-v">130.72 坪</div><div class="kpi-l">主＋陽 59.16＋露台約 17.30</div></div>
+              <div class="kpi-cell"><div class="kpi-v">13,968 萬</div><div class="kpi-l">合售開價（扣3車 133.67 萬）</div></div>
+              <div class="kpi-cell"><div class="kpi-v">首移減 40%</div><div class="kpi-l">都更土增＆買方契稅減 40%</div></div>
+            </div>
+            <div class="tags">
+              <span class="tag">CAD A-101 R1.2／A-102 打通</span>
+              <span class="tag">3D 白模 4 視角</span>
+              <span class="tag">同棟 7 筆實登</span>
+              <span class="tag">合售／分戶實拿試算</span>
+            </div>
+            <div class="actions">
+              <div class="act-primary">
+                <a class="btn btn-916" href="https://storychien.github.io/lianshang11f-proposal/lianshang11f_9x16.html" target="_blank" rel="noopener">📱 直式 9:16</a>
+                <a class="btn btn-169" href="https://storychien.github.io/lianshang11f-proposal/lianshang11f_16x9.html" target="_blank" rel="noopener">💻 橫式 16:9</a>
+              </div>
+              <div class="act-secondary">
+                <a class="btn btn-door" href="https://storychien.github.io/lianshang11f-proposal/" target="_blank" rel="noopener">屋主雙版入口 ↗</a>
+                <button type="button" class="btn btn-copy" data-copy="https://storychien.github.io/lianshang11f-proposal/" data-label="《聯上天母》11F＋11F之1屋主專屬連結">📋 複製屋主連結</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
         <!-- Card 00: 德行東路 74 巷靜巷美三樓 -->
         <article class="card" data-cat="proposal" data-cad="1" data-search="德行東路 74巷 靜巷美三樓 3樓 23.08 2660 零公設 重拍 攝影 房地合一 35% cad a1-01 a1-02 雨農學區">
           <div class="cover">
@@ -648,6 +683,7 @@
           <ul>
             <li>總控入口：<code>d:\ANTIGRAVITY\deploy_hub\index.html</code></li>
             <li>天母 2036 專題：<code>d:\ANTIGRAVITY\deploy_hub\tianmu_2036.html</code></li>
+            <li>聯上天母 11F＋11F之1：<code>d:\ANTIGRAVITY\deploy_lianshang11f\</code></li>
             <li>德行東路 74 巷 3F：<code>d:\ANTIGRAVITY\deploy_dexing74\</code></li>
             <li>東騰天母 6F A 戶：<code>d:\ANTIGRAVITY\deploy_dongteng\</code></li>
             <li>天母晨曦 7F：<code>d:\ANTIGRAVITY\deploy_chenxi\</code></li>
@@ -659,6 +695,7 @@
           <h4>GitHub Pages 儲存庫（StoryChien）</h4>
           <ul>
             <li>總控入口：<a href="https://github.com/StoryChien/tianmu-proposals" target="_blank" rel="noopener">StoryChien/tianmu-proposals ↗</a></li>
+            <li>聯上天母 11F＋11F之1：<a href="https://github.com/StoryChien/lianshang11f-proposal" target="_blank" rel="noopener">StoryChien/lianshang11f-proposal ↗</a></li>
             <li>德行東路 74 巷 3F：<a href="https://github.com/StoryChien/dexing74-proposal" target="_blank" rel="noopener">StoryChien/dexing74-proposal ↗</a></li>
             <li>東騰天母 6F A 戶：<a href="https://github.com/StoryChien/dongteng-proposal" target="_blank" rel="noopener">StoryChien/dongteng-proposal ↗</a></li>
             <li>天母晨曦 7F：<a href="https://github.com/StoryChien/chenxi-proposal" target="_blank" rel="noopener">StoryChien/chenxi-proposal ↗</a></li>
